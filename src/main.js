@@ -82,7 +82,7 @@ function syncScene({ speak = true } = {}) {
   const p = place();
   if (p && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
     const key = `${p.lat},${p.lon}`;
-    scene.setCity({ lat: p.lat, lon: p.lon, name: p.name });
+    scene.setCity({ lat: p.lat, lon: p.lon, name: `${p.name.toLocaleUpperCase('tr')}  ${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? 'K' : 'G'} ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? 'D' : 'B'}` });
     if (key !== spokenCity && speak && $('city').value !== 'manual') say(cityReading(p));
     spokenCity = key;
   } else {
@@ -364,7 +364,7 @@ function run(e) {
       return;
     }
     $('run').disabled = false;
-    $('run').textContent = 'Saatimi bul';
+    $('run').textContent = 'Doğum saatini hesapla';
     $('progress').hidden = true;
     scene.setScan(null);
     worker.terminate();
@@ -378,7 +378,7 @@ function run(e) {
   };
   worker.onerror = (err) => {
     $('run').disabled = false;
-    $('run').textContent = 'Saatimi bul';
+    $('run').textContent = 'Doğum saatini hesapla';
     $('progress').hidden = true;
     scene.setScan(null);
     $('error').textContent = `Beklenmeyen hata: ${err.message}`;
@@ -461,10 +461,10 @@ function renderResults(run, trueMin = undefined) {
 
   const cands = top.map((p, i) => `
     <button type="button" class="cand${i === (run.sel || 0) ? ' best' : ''}" data-i="${i}">
-      <div class="rank">${i === 0 ? 'En olası' : `${i + 1}. ihtimal`}</div>
+      <div class="rank">${['I', 'II', 'III'][i]}<span>${i === 0 ? 'En olası' : 'Aday'}</span></div>
       <div class="time">${fmtClock(p.min)}</div>
       <div class="bar-mini"><span style="width:${Math.round((100 * p.mass) / total)}%"></span></div>
-      <div class="meta"><span>${p.isDay ? '☀︎ Gündüz' : '☾ Gece'}</span><span>Yükselen ${esc(signOf(p.asc))}</span></div>
+      <div class="meta"><span>${p.isDay ? 'Gündüz' : 'Gece'}</span><span>Yükselen ${esc(signOf(p.asc))}</span></div>
     </button>`).join('');
 
   const rows = result.perEvent.map((e, i) => {
@@ -635,8 +635,8 @@ applyState(saved || {});
 for (const e of readEvents()) if (e.date) spokenEvents.add(`${e.date}|${e.type}`);
 syncScene({ speak: false });
 say(saved && saved.birthDate
-  ? 'Tekrar hoş geldin. Kaldığımız yerden devam edelim; haritan hâlâ burada.'
-  : 'Merhaba. Gökyüzünün senin doğduğun anki hâlini birlikte kuracağız. Önce doğum gününü söyle.');
+  ? 'Önceki girişlerin yüklendi. Gökyüzü kaldığın yerden kuruldu.'
+  : 'Doğum tarihini ve yerini gir; gökyüzünü o güne göre kuracağım.');
 
 $('form').addEventListener('submit', run);
 $('form').addEventListener('input', () => { updateTzInfo(); save(); syncScene(); });

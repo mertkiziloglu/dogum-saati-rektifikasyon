@@ -16,8 +16,8 @@ const PLANET_GLYPH = {
   Jupiter: '♃', Saturn: '♄', Uranus: '♅', Neptune: '♆', Pluto: '♇',
 };
 const PLANET_COLOR = {
-  Sun: '#ffd27a', Moon: '#e9ecff', Mercury: '#b8f0ff', Venus: '#ffb8e6', Mars: '#ff8f7a',
-  Jupiter: '#ffe0a8', Saturn: '#e8d39a', Uranus: '#9ff3ff', Neptune: '#a9b8ff', Pluto: '#d0a8ff',
+  Sun: '#e8c070', Moon: '#e6e2d6', Mercury: '#b9c6c9', Venus: '#e2bfae', Mars: '#d58a72',
+  Jupiter: '#d9c39a', Saturn: '#c8b88a', Uranus: '#9fc3c4', Neptune: '#93a6c9', Pluto: '#b29fb8',
 };
 const ASPECTS = [
   { a: 0, orb: 7, hard: true },
@@ -225,8 +225,8 @@ export function createScene(canvas, { onYear } = {}) {
   // ---------- drawing ----------
   function drawBackground() {
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#07061a');
-    g.addColorStop(1, '#0d0a24');
+    g.addColorStop(0, '#06080e');
+    g.addColorStop(1, '#0a0d16');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     const neb = (x, y, r, col) => {
@@ -236,9 +236,9 @@ export function createScene(canvas, { onYear } = {}) {
       ctx.fillStyle = n;
       ctx.fillRect(0, 0, W, H);
     };
-    neb(cx - R * 2.5, cy - R * 1.8, R * 4, 'rgba(110,80,255,0.16)');
-    neb(cx + R * 2.2, cy + R * 1.6, R * 3.5, 'rgba(220,90,255,0.10)');
-    neb(W * 0.1, H * 0.9, Math.max(W, H) * 0.5, 'rgba(40,120,255,0.07)');
+    neb(cx - R * 2.5, cy - R * 1.8, R * 4, 'rgba(90,110,160,0.07)');
+    neb(cx + R * 2.2, cy + R * 1.6, R * 3.5, 'rgba(150,130,100,0.04)');
+    neb(W * 0.1, H * 0.9, Math.max(W, H) * 0.5, 'rgba(60,80,120,0.05)');
 
     for (const s of stars) {
       const tw = reduced ? 1 : 0.6 + 0.4 * Math.sin(S.t * s.f + s.p);
@@ -264,7 +264,7 @@ export function createScene(canvas, { onYear } = {}) {
       if (first) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       first = false;
     }
-    ctx.strokeStyle = front ? 'rgba(200,190,255,0.55)' : 'rgba(200,190,255,0.18)';
+    ctx.strokeStyle = front ? 'rgba(236,230,216,0.55)' : 'rgba(236,230,216,0.18)';
     ctx.stroke();
     ctx.beginPath();
     first = true;
@@ -274,8 +274,21 @@ export function createScene(canvas, { onYear } = {}) {
       if (first) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       first = false;
     }
-    ctx.strokeStyle = front ? 'rgba(200,190,255,0.35)' : 'rgba(200,190,255,0.12)';
+    ctx.strokeStyle = front ? 'rgba(236,230,216,0.35)' : 'rgba(236,230,216,0.12)';
     ctx.stroke();
+
+    // degree scale: 5° ticks, longer every 10°
+    const ticks = new Path2D();
+    for (let d = 0; d < 360; d += 5) {
+      if (d % 30 === 0) continue;
+      const [x1, y1, z1] = ringPoint(d, k);
+      if ((z1 >= 0) !== front) continue;
+      const [x2, y2] = ringPoint(d, k + (d % 10 === 0 ? 0.05 : 0.028));
+      ticks.moveTo(x1, y1);
+      ticks.lineTo(x2, y2);
+    }
+    ctx.strokeStyle = front ? 'rgba(236,230,216,0.35)' : 'rgba(236,230,216,0.1)';
+    ctx.stroke(ticks);
 
     // sign dividers + glyphs
     ctx.textAlign = 'center';
@@ -288,12 +301,12 @@ export function createScene(canvas, { onYear } = {}) {
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
-        ctx.strokeStyle = front ? 'rgba(200,190,255,0.4)' : 'rgba(200,190,255,0.12)';
+        ctx.strokeStyle = front ? 'rgba(236,230,216,0.4)' : 'rgba(236,230,216,0.12)';
         ctx.stroke();
       }
       const [gx, gy, gz] = ringPoint(i * 30 + 15, k + 0.11);
       if ((gz >= 0) === front && !(!front && occluded(gx, gy, gz))) {
-        label(GLYPHS[i], gx, gy, { prio: 0, force: true, symbol: true, size: Math.max(11, R * 0.12), color: '#e6e1ff', alpha: front ? 0.85 : 0.3 });
+        label(GLYPHS[i], gx, gy, { prio: 0, force: true, symbol: true, size: Math.max(11, R * 0.12), color: '#ece6d8', alpha: front ? 0.85 : 0.3 });
       }
     }
 
@@ -305,9 +318,9 @@ export function createScene(canvas, { onYear } = {}) {
         const [x, y] = ringPoint(d, k + 0.11);
         if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = 'rgba(255,200,120,0.9)';
+      ctx.strokeStyle = 'rgba(201,163,91,0.95)';
       ctx.lineWidth = 3;
-      ctx.shadowColor = '#ffb86b';
+      ctx.shadowColor = '#c9a35b';
       ctx.shadowBlur = 12;
       ctx.stroke();
       ctx.shadowBlur = 0;
@@ -321,9 +334,9 @@ export function createScene(canvas, { onYear } = {}) {
 
     // outer atmosphere glow
     const halo = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.45);
-    halo.addColorStop(0, 'rgba(110,160,255,0.42)');
-    halo.addColorStop(0.25, 'rgba(110,140,255,0.16)');
-    halo.addColorStop(1, 'rgba(110,140,255,0)');
+    halo.addColorStop(0, 'rgba(120,155,220,0.26)');
+    halo.addColorStop(0.25, 'rgba(120,150,210,0.08)');
+    halo.addColorStop(1, 'rgba(120,150,210,0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
     ctx.arc(cx, cy, R * 1.45, 0, TAU);
@@ -333,10 +346,10 @@ export function createScene(canvas, { onYear } = {}) {
     const lx = cx + L0 * R * 0.55;
     const ly = cy - L1 * R * 0.55;
     const ocean = ctx.createRadialGradient(lx, ly, R * 0.05, cx, cy, R * 1.02);
-    ocean.addColorStop(0, '#2c4fb0');
-    ocean.addColorStop(0.35, '#153079');
-    ocean.addColorStop(0.75, '#0a1640');
-    ocean.addColorStop(1, '#030616');
+    ocean.addColorStop(0, '#22407e');
+    ocean.addColorStop(0.35, '#132852');
+    ocean.addColorStop(0.75, '#08142c');
+    ocean.addColorStop(1, '#02050c');
     ctx.fillStyle = ocean;
     disk();
     ctx.fill();
@@ -356,12 +369,12 @@ export function createScene(canvas, { onYear } = {}) {
       const edge = Math.min(1, pz * 3.5);
       if (d > 0) {
         ctx.globalAlpha = (0.3 + 0.7 * d) * edge * dotA;
-        ctx.fillStyle = d > 0.55 ? '#e4eeff' : '#b9c9f5';
+        ctx.fillStyle = d > 0.55 ? '#f1ead8' : '#c4bda9';
         const sz = ds * (0.85 + 0.45 * d);
         ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
       } else {
         ctx.globalAlpha = 0.16 * edge * dotA;
-        ctx.fillStyle = '#7d8ac4';
+        ctx.fillStyle = '#5d6478';
         ctx.fillRect(px - ds / 2, py - ds / 2, ds, ds);
         if (i % 7 === 0) night.push([px, py, Math.min(1, -d * 4) * edge]);
       }
@@ -384,11 +397,11 @@ export function createScene(canvas, { onYear } = {}) {
       }
     }
     ctx.lineWidth = 0.9 + S.lined * 0.5;
-    ctx.strokeStyle = `rgba(225,235,255,${0.5 + 0.4 * S.lined})`;
+    ctx.strokeStyle = `rgba(242,236,220,${0.5 + 0.4 * S.lined})`;
     ctx.stroke(buckets[0]);
-    ctx.strokeStyle = `rgba(180,195,245,${0.28 + 0.3 * S.lined})`;
+    ctx.strokeStyle = `rgba(205,200,185,${0.28 + 0.3 * S.lined})`;
     ctx.stroke(buckets[1]);
-    ctx.strokeStyle = `rgba(140,150,220,${0.1 + 0.15 * S.lined})`;
+    ctx.strokeStyle = `rgba(150,150,150,${0.1 + 0.15 * S.lined})`;
     ctx.stroke(buckets[2]);
 
     // graticule (very faint, stronger in the final "lined" view)
@@ -413,7 +426,7 @@ export function createScene(canvas, { onYear } = {}) {
       addLine(pts);
     }
     ctx.lineWidth = 0.6;
-    ctx.strokeStyle = `rgba(150,170,255,${0.07 + S.lined * 0.22})`;
+    ctx.strokeStyle = `rgba(210,205,190,${0.06 + S.lined * 0.2})`;
     ctx.stroke(grat);
 
     // night side shading
@@ -436,8 +449,8 @@ export function createScene(canvas, { onYear } = {}) {
 
     // specular glint
     const spec = ctx.createRadialGradient(cx + L0 * R * 0.5, cy - L1 * R * 0.5, 0, cx + L0 * R * 0.5, cy - L1 * R * 0.5, R * 0.65);
-    spec.addColorStop(0, 'rgba(210,225,255,0.16)');
-    spec.addColorStop(1, 'rgba(210,225,255,0)');
+    spec.addColorStop(0, 'rgba(235,230,215,0.12)');
+    spec.addColorStop(1, 'rgba(235,230,215,0)');
     ctx.fillStyle = spec;
     disk();
     ctx.fill();
@@ -445,9 +458,9 @@ export function createScene(canvas, { onYear } = {}) {
 
     // fresnel rim
     const rim = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R);
-    rim.addColorStop(0, 'rgba(120,170,255,0)');
-    rim.addColorStop(0.85, 'rgba(120,170,255,0.12)');
-    rim.addColorStop(1, 'rgba(150,195,255,0.55)');
+    rim.addColorStop(0, 'rgba(130,165,225,0)');
+    rim.addColorStop(0.85, 'rgba(130,165,225,0.08)');
+    rim.addColorStop(1, 'rgba(160,190,235,0.42)');
     ctx.fillStyle = rim;
     disk();
     ctx.fill();
@@ -460,20 +473,20 @@ export function createScene(canvas, { onYear } = {}) {
     if (pz < -0.05) return;
     const [bx, by] = globePoint(...llToXyz(S.city.lat * DEG, S.city.lon * DEG).map((v) => v * 1.35));
     const grow = easeOut(clamp01(age / 0.8));
-    ctx.strokeStyle = `rgba(255,214,140,${0.8 * grow})`;
+    ctx.strokeStyle = `rgba(216,178,106,${0.8 * grow})`;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(lerp(px, bx, grow), lerp(py, by, grow));
     ctx.stroke();
     const pulse = (age * 0.8) % 1;
-    ctx.strokeStyle = `rgba(255,214,140,${1 - pulse})`;
+    ctx.strokeStyle = `rgba(216,178,106,${1 - pulse})`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(px, py, 4 + pulse * 18, 0, TAU);
     ctx.stroke();
-    ctx.fillStyle = '#ffd68c';
-    ctx.shadowColor = '#ffd68c';
+    ctx.fillStyle = '#d8b26a';
+    ctx.shadowColor = '#d8b26a';
     ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.arc(px, py, 4, 0, TAU);
@@ -483,8 +496,8 @@ export function createScene(canvas, { onYear } = {}) {
       const tx = lerp(px, bx, grow);
       const ty = lerp(py, by, grow);
       label(S.city.name, tx, ty, {
-        prio: 1, force: true, size: 13, weight: 600, color: '#ffe6be', alpha: grow, halo: true,
-        anchors: [[30, 0], [-30, 0], [0, -14], [0, 14]],
+        prio: 1, force: true, size: 11, weight: 600, color: '#ece6d8', alpha: grow, halo: true,
+        anchors: [[0, -16], [0, 16], [92, 0], [-92, 0]],
       });
     }
   }
@@ -510,7 +523,7 @@ export function createScene(canvas, { onYear } = {}) {
       ctx.globalAlpha = front ? 1 : 0.45;
       ctx.fillStyle = col;
       ctx.shadowColor = col;
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, TAU);
       ctx.fill();
@@ -538,7 +551,7 @@ export function createScene(canvas, { onYear } = {}) {
     // constellation lines (chronological)
     const done = S.events.filter((e) => S.t - e.start > 1.1);
     const lineA = S.chart ? 0.55 : 0.28;
-    ctx.strokeStyle = `rgba(190,215,255,${lineA})`;
+    ctx.strokeStyle = `rgba(236,230,216,${lineA * 0.8})`;
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 5]);
     ctx.beginPath();
@@ -577,8 +590,8 @@ export function createScene(canvas, { onYear } = {}) {
       const flare = reduced ? 0 : Math.max(0, 1 - (age - 1.1) / 0.8);
       const tw = reduced ? 1 : 0.75 + 0.25 * Math.sin(S.t * 2 + e.p);
       const r = 2.4 + flare * 6;
-      ctx.fillStyle = '#eaf2ff';
-      ctx.shadowColor = '#bcd4ff';
+      ctx.fillStyle = '#f3eee2';
+      ctx.shadowColor = 'rgba(236,230,216,0.8)';
       ctx.shadowBlur = 12 + flare * 20;
       ctx.globalAlpha = tw;
       ctx.beginPath();
@@ -592,7 +605,7 @@ export function createScene(canvas, { onYear } = {}) {
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
       label(e.label, tx, ty, {
-        prio: 4, size: 11, color: '#cdd8ff', alpha: 0.7, halo: true,
+        prio: 4, size: 11, color: '#bdb7a6', alpha: 0.7, halo: true,
         anchors: [[0, 15], [0, -15], [22, 0], [-22, 0], [20, 12], [-20, 12], [20, -12], [-20, -12]],
       });
     }
@@ -607,7 +620,7 @@ export function createScene(canvas, { onYear } = {}) {
       const f = easeOut(clamp01((age - 0.6 - i * 0.07) / 0.7));
       if (f <= 0) return;
       const { vis, hid } = line3(planetPos(asp.p1).pos, planetPos(asp.p2).pos, f);
-      const rgb = asp.hard ? '255,120,150' : '120,220,255';
+      const rgb = asp.hard ? '215,122,106' : '125,170,200';
       ctx.lineWidth = 1.1;
       ctx.strokeStyle = `rgba(${rgb},${0.75 * f})`;
       ctx.shadowColor = `rgba(${rgb},0.8)`;
@@ -638,8 +651,8 @@ export function createScene(canvas, { onYear } = {}) {
       const [lx, ly] = ringPoint(lon, k + 0.62);
       label(labelText, lx, ly, { prio: 1, force: true, size: 12, weight: 700, color, alpha: f, halo: true, anchors: [[0, 0], [0, -14], [0, 14]] });
     };
-    axis(S.chart.asc, '#ffd27a', '255,210,122', 'ASC', 0);
-    axis(S.chart.mc, '#d8d2ff', '216,210,255', 'MC', 0.3);
+    axis(S.chart.asc, '#c9a35b', '201,163,91', 'ASC', 0);
+    axis(S.chart.mc, '#ece6d8', '236,230,216', 'MC', 0.3);
   }
 
   // ---------- loop ----------
