@@ -2,7 +2,8 @@ import { CITIES } from './data/cities.js';
 import { EVENT_TYPES, PRECISION, PARAMS, MODEL_VERSION } from './data/model.js';
 import { validateInput, scoreAgainstTruth } from './engine/rectify.js';
 import { zoneFor, offsetMinutes, fmtOffset, fmtClock, isTzUncertain, localToUtc } from './engine/time.js';
-import { formatLon } from './engine/astro.js';
+import { formatLon, SIGNS_TR, signIndex } from './engine/astro.js';
+import { classifyEvent } from './classify.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'rektifikasyon:v1';
@@ -11,13 +12,13 @@ const STORE_KEY = 'rektifikasyon:v1';
 const DEMO = {
   birthDate: '1982-05-13', city: 'Adana', tzMode: 'iana', win: 'full', testMode: true, trueTime: '11:18',
   events: [
-    { type: 'career_down', date: '2000-02-20', precision: 'day' },
-    { type: 'parent_death', date: '2002-06-20', precision: 'day' },
-    { type: 'marriage', date: '2003-05-21', precision: 'day' },
-    { type: 'career_up', date: '2004-08-23', precision: 'day' },
-    { type: 'marriage', date: '2013-10-04', precision: 'day' },
-    { type: 'career_down', date: '2021-11-23', precision: 'day' },
-    { type: 'separation', date: '2024-02-03', precision: 'day' },
+    { text: 'İlk işimden çıkarıldım', type: 'career_down', date: '2000-02-20', precision: 'day' },
+    { text: 'Babamı kaybettim', type: 'parent_death', date: '2002-06-20', precision: 'day' },
+    { text: 'Nişanlandık', type: 'marriage', date: '2003-05-21', precision: 'day' },
+    { text: 'Terfi aldım', type: 'career_up', date: '2004-08-23', precision: 'day' },
+    { text: 'Evlendim', type: 'marriage', date: '2013-10-04', precision: 'day' },
+    { text: 'Şirketten ayrılmak zorunda kaldım', type: 'career_down', date: '2021-11-23', precision: 'day' },
+    { text: 'En yakın arkadaşımla aramız bozuldu', type: 'separation', date: '2024-02-03', precision: 'day' },
   ],
 };
 
@@ -31,25 +32,61 @@ function fillCitySelect() {
   sel.append(new Option('Diğer yer — koordinatı elle gireceğim', 'manual'));
 }
 
+const EXAMPLES = [
+  'ör. Evlendim',
+  'ör. En yakın arkadaşımla aramız bozuldu',
+  'ör. Babamı kaybettim',
+  'ör. İstanbul’a taşındım',
+  'ör. İşten çıkarıldım',
+  'ör. Üniversiteden mezun oldum',
+  'ör. Trafik kazası geçirdim',
+];
+
+function setBadge(node) {
+  const badge = node.querySelector('.ev-badge');
+  const text = node.querySelector('.ev-text').value.trim();
+  const type = node.querySelector('.ev-type').value;
+  node.classList.toggle('needs-type', !!text && !type);
+  if (!text) badge.textContent = type ? 'Tür:' : '';
+  else if (!type) badge.textContent = 'Türünü anlayamadık, seç:';
+  else badge.textContent = node.dataset.manual ? 'Tür:' : 'Anladığımız:';
+}
+
 function addEventRow(ev = {}) {
   const node = $('eventRow').content.firstElementChild.cloneNode(true);
+  const text = node.querySelector('.ev-text');
   const type = node.querySelector('.ev-type');
-  type.append(new Option('Olay türü seçin…', ''));
+  type.append(new Option('Tür seçin…', ''));
   for (const [k, v] of Object.entries(EVENT_TYPES)) type.append(new Option(v.label, k));
   const prec = node.querySelector('.ev-prec');
   for (const [k, v] of Object.entries(PRECISION)) prec.append(new Option(v.label, k));
+  text.placeholder = EXAMPLES[$('events').children.length % EXAMPLES.length];
+  text.value = ev.text || '';
   type.value = ev.type || '';
+  if (ev.type && ev.text && classifyEvent(ev.text) !== ev.type) node.dataset.manual = '1';
+  if (ev.type && !ev.text) node.dataset.manual = '1';
   node.querySelector('.ev-date').value = ev.date || '';
   prec.value = ev.precision || 'day';
+  text.addEventListener('input', () => {
+    if (!node.dataset.manual) type.value = classifyEvent(text.value) || '';
+    setBadge(node);
+  });
+  type.addEventListener('change', () => {
+    node.dataset.manual = type.value ? '1' : '';
+    setBadge(node);
+  });
   node.querySelector('.ev-del').addEventListener('click', () => {
     node.remove();
     save();
   });
+  setBadge(node);
   $('events').append(node);
+  return node;
 }
 
 function readEvents() {
   return [...$('events').querySelectorAll('.event')].map((row) => ({
+    text: row.querySelector('.ev-text').value.trim(),
     type: row.querySelector('.ev-type').value,
     date: row.querySelector('.ev-date').value,
     precision: row.querySelector('.ev-prec').value,
@@ -93,7 +130,7 @@ function updateTzInfo() {
   const date = $('birthDate').value;
   info.classList.remove('warn');
   if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.lon) || !date) {
-    info.textContent = 'Tarih ve yer seçilince kullanılacak UTC farkı burada görünecek.';
+    info.textContent = '';
     return;
   }
   const tz = tzSpec(p);
@@ -105,11 +142,11 @@ function updateTzInfo() {
   const w = windowSpec();
   const mid = Math.round((w.startMin + w.endMin) / 2);
   const off = offsetMinutes(date, mid, tz, p.lon);
-  let text = `Kullanılacak fark: ${fmtOffset(off)}`;
-  if (tz.kind === 'iana') text += ` (${tz.zone}, o tarihteki kurallara göre)`;
+  let text = `Saat dilimi: ${fmtOffset(off)}`;
+  if (tz.kind === 'iana') text += ` (${tz.zone})`;
   if (tz.kind === 'lmt') text += ' (doğum yerinin boylamından)';
   if (isTzUncertain(date) && tz.kind === 'iana') {
-    text += '. 1970 öncesi saat dilimi kayıtları güvenilir değildir; ailenizden ya da belgeden saatin hangi saat sistemine göre yazıldığını teyit edin.';
+    text += ' · 1970 öncesi kayıtlar güvenilir olmayabilir, gerekirse ayardan değiştir.';
     info.classList.add('warn');
   }
   info.textContent = text;
@@ -146,10 +183,11 @@ function applyState(s) {
   $('approxTime').value = s.approxTime || '12:00';
   $('approxSpan').value = s.approxSpan || '120';
   $('testMode').checked = !!s.testMode;
+  $('testCard').open = !!s.testMode;
   $('trueTime').value = s.trueTime || '';
   $('timeSource').value = s.timeSource || 'hastane kaydı';
   $('events').innerHTML = '';
-  const evs = s.events && s.events.length ? s.events : [{}, {}, {}, {}, {}];
+  const evs = s.events && s.events.length ? s.events : [{}, {}, {}];
   for (const e of evs) addEventRow(e);
   updateTzInfo();
 }
@@ -182,18 +220,24 @@ function buildInput() {
   if (!p) errors.push('Doğum yerini seçin.');
   const tz = p ? tzSpec(p) : null;
   if (p && !tz) errors.push('Saat dilimi belirlenemedi; sabit UTC farkı girin.');
-  const events = readEvents().filter((e) => e.type || e.date);
+  const all = readEvents().filter((e) => e.text || e.type || e.date);
+  for (const e of all) {
+    if (e.text && !e.type) errors.push(`“${e.text}” için bir tür seç.`);
+    if ((e.text || e.type) && !e.date) errors.push(`“${e.text || EVENT_TYPES[e.type]?.label}” için tarih gir.`);
+  }
+  // The engine only sees type/date/precision; free text stays in this browser.
+  const events = all.map(({ type, date, precision }) => ({ type, date, precision }));
   const input = {
     birthDate: $('birthDate').value,
     lat: p?.lat, lon: p?.lon, tz, window: windowSpec(), events,
   };
   if (!errors.length) errors.push(...validateInput(input));
-  return { input, errors, placeName: p?.name };
+  return { input, errors, placeName: p?.name, texts: all.map((e) => e.text) };
 }
 
 function run(e) {
   e.preventDefault();
-  const { input, errors, placeName } = buildInput();
+  const { input, errors, placeName, texts } = buildInput();
   $('error').textContent = errors.join(' ');
   if (errors.length) return;
 
@@ -211,7 +255,7 @@ function run(e) {
       return;
     }
     $('run').disabled = false;
-    $('run').textContent = 'Hesapla';
+    $('run').textContent = 'Saatimi bul';
     $('progress').hidden = true;
     worker.terminate();
     worker = null;
@@ -219,12 +263,12 @@ function run(e) {
       $('error').textContent = data.message;
       return;
     }
-    lastRun = { input, result: data.result, placeName, state: collectState() };
+    lastRun = { input, texts, result: data.result, placeName, state: collectState() };
     renderResults(lastRun);
   };
   worker.onerror = (err) => {
     $('run').disabled = false;
-    $('run').textContent = 'Hesapla';
+    $('run').textContent = 'Saatimi bul';
     $('progress').hidden = true;
     $('error').textContent = `Beklenmeyen hata: ${err.message}`;
   };
@@ -293,39 +337,31 @@ function chartSvg(result, trueMin) {
   </svg>`;
 }
 
+function signOf(lon) {
+  return SIGNS_TR[signIndex(lon)];
+}
+
 function renderResults(run, trueMin = undefined) {
   const { input, result } = run;
   const el = $('results');
-  const supported = result.supported;
   const evLabel = (t) => EVENT_TYPES[t]?.label || t;
+  const top = result.peaks;
+  const total = top.reduce((a, p) => a + p.mass, 0) || 1;
 
-  const verdict = `<div class="verdict no">
-       <h2>Bu sonuç ne kadar güvenilir?</h2>
-       <p>Tek bir kişinin olay listesinden, saatin doğru bulunup bulunmadığı <b>anlaşılamaz</b>.
-         Aşağıdaki saatler, modelin kendi varsayımlarına göre en uygun olanlardır; modelin gerçek hayatta işe yaradığı kanıtlanmış değildir.</p>
-       <p>Rastgele tarih karşılaştırması bu kişi için: <b>${supported ? 'rastgeleden güçlü' : 'rastgeleden ayırt edilemedi'}</b>.
-         Ama bu kontrol tek kişide neredeyse hiç ayırt edici değil: sentetik testlerimizde, sinyal bilerek yerleştirildiğinde
-         vakaların yalnızca ~%7'sinde, hiç sinyal yokken de ~%6'sında “rastgeleden güçlü” dedi.</p>
-       <p>Aracın işe yarayıp yaramadığı ancak doğum saati belgeli <b>en az 30–45 kişiyle</b> yapılan bir testte anlaşılır (aşağıdaki Test modu).</p>
-       <p class="pv">p = ${result.pValue.toFixed(3)} · ${result.replicates} rastgele tekrar</p>
-     </div>`;
-
-  const cands = result.peaks.map((p, i) => `
-    <div class="cand">
-      <div class="rank">${i + 1}. aday</div>
+  const cands = top.map((p, i) => `
+    <div class="cand${i === 0 ? ' best' : ''}">
+      <div class="rank">${i === 0 ? 'En olası' : `${i + 1}. ihtimal`}</div>
       <div class="time">${fmtClock(p.min)}</div>
-      <div class="meta">Yükselen ${esc(formatLon(p.asc))}</div>
-      <div class="meta">MC ${esc(formatLon(p.mc))}</div>
-      <div class="meta">±20 dk olasılığı ${pct(p.mass)} · ${p.isDay ? 'gündüz' : 'gece'}</div>
+      <div class="bar-mini"><span style="width:${Math.round((100 * p.mass) / total)}%"></span></div>
+      <div class="meta"><span>${p.isDay ? '☀︎ Gündüz' : '☾ Gece'}</span><span>Yükselen ${esc(signOf(p.asc))}</span></div>
     </div>`).join('');
 
-  const rows = result.perEvent.map((e) => {
+  const rows = result.perEvent.map((e, i) => {
     const ratio = e.nullMean > 0 ? e.score / e.nullMean : 0;
+    const txt = run.texts?.[i];
     return `<tr>
-      <td>${esc(evLabel(e.type))}</td>
-      <td>${esc(e.date)}${e.precision !== 'day' ? ` <span class="muted">(${esc(PRECISION[e.precision].label.toLowerCase())})</span>` : ''}</td>
-      <td class="num">${e.score.toFixed(2)}</td>
-      <td class="num">${e.nullMean.toFixed(2)}</td>
+      <td>${esc(txt || evLabel(e.type))}${txt ? `<div class="muted small">${esc(evLabel(e.type))}</div>` : ''}</td>
+      <td>${esc(e.date)}</td>
       <td class="num">${ratio.toFixed(2)}×</td>
     </tr>`;
   }).join('');
@@ -336,71 +372,108 @@ function renderResults(run, trueMin = undefined) {
   let truthBlock = '';
   if (hasTruth && Number.isFinite(trueMin) && scoreAgainstTruth(input, result, trueMin).outsideWindow) {
     truthBlock = `<div class="truth">
-      <h3>Test sonucu: gerçek saat ${fmtClock(trueMin)}</h3>
-      <p>Gerçek saat, seçtiğiniz arama aralığının <b>dışında</b> kalıyor, bu yüzden karşılaştırma yapılamadı.
-        Testi “Hiç bilmiyorum (tüm gün aranır)” seçeneğiyle tekrarlayın.</p>
+      <h3>Gerçek saat ${fmtClock(trueMin)}</h3>
+      <p>Gerçek saat arama aralığının dışında kaldı. “Saatimi hiç bilmiyorum” seçeneğiyle tekrar dene.</p>
     </div>`;
   } else if (hasTruth && Number.isFinite(trueMin)) {
     const s = scoreAgainstTruth(input, result, trueMin);
     truthBlock = `<div class="truth">
-      <h3>Test sonucu: gerçek saat ${fmtClock(trueMin)}</h3>
-      <ul>
-        <li>1. adayın hatası: <b>${Math.round(s.errorMin)} dakika</b>
-          (rastgele bir tahminin ortalama hatası ≈ ${Math.round(s.baseline.randomExpErr)} dk)</li>
-        <li>Gerçek saat, aday saatler arasında olasılığa göre <b>üst ${pct(1 - s.rankPct + 1 / result.grid.length)}</b> içinde
-          (rastgele olsaydı ortalama üst %50)</li>
-        <li>Gerçek saatin ±60 dk'sına düşen olasılık: ${pct(s.massNear60, 1)} (şans: ${pct(s.baseline.massNear60, 1)})</li>
-        <li>Yükselen burç ${s.ascSignHit ? '<b>doğru</b>' : 'yanlış'}
-          (rastgele saat ${pct(s.baseline.ascSign)} ihtimalle tutturur) ·
-          gündüz/gece ${s.sectHit ? '<b>doğru</b>' : 'yanlış'}</li>
-        <li>%80 aralık gerçek saati ${s.in80 ? 'içeriyor' : 'içermiyor'}</li>
-      </ul>
-      <p class="hint">Tek bir kişi hiçbir şey kanıtlamaz. Aracı gerçekten sınamak için en az 30, tercihen 45 kişilik bir test gerekir
-        (bkz. <code>docs/TEST_PLANI.md</code>). Bu vakayı test veri setine eklemek için indirin.</p>
-      <button type="button" class="btn ghost" id="downloadCase">Vakayı JSON olarak indir</button>
+      <h3>Gerçek saat ${fmtClock(trueMin)}</h3>
+      <div class="truth-stats">
+        <div><b>${Math.round(s.errorMin)} dk</b><span>en olası saatin hatası (rastgele ≈ ${Math.round(s.baseline.randomExpErr)} dk)</span></div>
+        <div><b>üst ${pct(1 - s.rankPct + 1 / result.grid.length)}</b><span>gerçek saatin sıralaması (rastgele ≈ %50)</span></div>
+        <div><b>${s.ascSignHit ? 'Doğru' : 'Yanlış'}</b><span>yükselen burç (rastgele ${pct(s.baseline.ascSign)})</span></div>
+      </div>
+      <p class="hint">Tek kişi bir şey kanıtlamaz; anlamlı bir test için 30–45 kişi gerekir.</p>
+      <button type="button" class="btn ghost" id="downloadCase">Vakayı indir (JSON)</button>
     </div>`;
   } else if (hasTruth) {
     truthBlock = `<div class="truth">
       <h3>Test modu</h3>
-      <p>Gerçek saati girdiniz ama henüz göstermedik, böylece önce tahmini görebildiniz.</p>
       <button type="button" class="btn ghost" id="revealTruth">Gerçek saati göster ve karşılaştır</button>
     </div>`;
   }
 
+  const precOpts = Object.entries(PRECISION).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+
   el.innerHTML = `
-    ${verdict}
-    <section class="card chart-card">
-      <h2>Aday saatlerin olasılık dağılımı</h2>
-      ${chartSvg(result, trueMin)}
-      <div class="legend">
-        <span><span class="swatch" style="background:var(--day)"></span>Güneş ufkun üstünde (gündüz)</span>
-        <span><span class="swatch" style="background:var(--night)"></span>Gece</span>
-        <span>Kullanılan UTC farkı: ${esc(tzText)}</span>
-      </div>
-    </section>
-    <section class="card">
+    <section class="top3">
       <h2>En olası 3 saat</h2>
       <div class="cands">${cands}</div>
-      <div class="stats">
-        <div class="stat"><div class="k">Gündüz doğumu olasılığı</div><div class="v">${pct(result.pDay)}</div></div>
-        <div class="stat"><div class="k">%50 aralık</div><div class="v" style="font-size:14px">${segText(result.hpd50)}</div></div>
-        <div class="stat"><div class="k">%80 aralık</div><div class="v" style="font-size:14px">${segText(result.hpd80)}</div></div>
-      </div>
-      <p class="hint" style="margin-top:12px">Aralıklar “model doğruysa” geçerlidir: sentetik testte model doğru kabul edildiğinde %80'lik aralık gerçek saati %84 oranında içerdi. Model yanlışsa bir anlam taşımazlar.
-        Kare ve karşıtlık açıları yüzünden aynı olaylar 6 veya 12 saat ötedeki saatlere de puan verebilir; bu yüzden birden fazla tepe görmek normaldir.</p>
+      <p class="caveat">Bu bir tahmin; yöntemin doğruluğu kanıtlanmış değil.</p>
     </section>
-    <section class="card">
-      <h2>Olayların 1. adaya katkısı</h2>
+
+    <section class="card refine">
+      <h2>Sonucu netleştir</h2>
+      <p class="hint">Aklına gelen başka bir olayı kendi cümlenle yaz. Ne kadar çok olay, o kadar iyi.</p>
+      <div class="refine-row">
+        <input type="text" id="refText" maxlength="140" placeholder="ör. En sevdiğim arkadaşımı kaybettim, aramız bozuldu" />
+        <input type="date" id="refDate" aria-label="Ne zaman?" />
+        <select id="refPrec" aria-label="Tarih kesinliği">${precOpts}</select>
+      </div>
+      <div class="refine-foot">
+        <span class="ev-badge" id="refBadge"></span>
+        <select id="refType" aria-label="Olay türü"><option value="">Tür seçin…</option>${Object.entries(EVENT_TYPES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select>
+        <button type="button" class="btn primary sm" id="refGo">Ekle ve yeniden hesapla</button>
+      </div>
+      <p class="error" id="refError"></p>
+    </section>
+
+    ${truthBlock}
+
+    <details class="card more">
+      <summary>Ayrıntılar</summary>
+      <div class="chart-card">
+        ${chartSvg(result, trueMin)}
+        <div class="legend">
+          <span><span class="swatch" style="background:var(--day)"></span>Gündüz</span>
+          <span><span class="swatch" style="background:var(--night)"></span>Gece</span>
+          <span>UTC ${esc(tzText)}</span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Gündüz doğumu</div><div class="v">${pct(result.pDay)}</div></div>
+        <div class="stat"><div class="k">%80 aralık</div><div class="v sm">${segText(result.hpd80)}</div></div>
+        <div class="stat"><div class="k">Rastgele tarihlere göre</div><div class="v sm">${result.supported ? 'daha güçlü' : 'ayırt edilemedi'} (p = ${result.pValue.toFixed(2)})</div></div>
+      </div>
       <table>
-        <thead><tr><th>Olay</th><th>Tarih</th><th class="num">Puan</th><th class="num">Rastgele ort.</th><th class="num">Oran</th></tr></thead>
+        <thead><tr><th>Olay</th><th>Tarih</th><th class="num">Etki</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <p class="hint" style="margin-top:10px">“Rastgele ort.”: aynı olay türü, rastgele tarihlerde bu saate kaç puan getiriyor. Oran 1'e yakınsa o olay ayırt edici değil.</p>
-    </section>
-    ${truthBlock}
-    <p class="muted" style="font-size:13px">Model ${esc(MODEL_VERSION)} · ${result.grid.length} aday saat · ${PARAMS.gridStepMin} dakikalık adım</p>
+      <p class="hint">Etki: olayın 1. saate verdiği puanın, rastgele bir tarihe göre katı. 1'e yakınsa ayırt edici değil.
+        Kare/karşıtlık açıları yüzünden 6–12 saat arayla birden çok tepe görmek normaldir.</p>
+      <p class="muted small">Model ${esc(MODEL_VERSION)} · ${result.grid.length} aday · ${PARAMS.gridStepMin} dk adım · ${result.replicates} rastgele tekrar</p>
+    </details>
   `;
   el.hidden = false;
+
+  const refText = $('refText');
+  const refType = $('refType');
+  let refManual = false;
+  const refBadge = () => {
+    const t = refText.value.trim();
+    $('refBadge').textContent = !t ? '' : !refType.value ? 'Türünü anlayamadık, seç:' : refManual ? 'Tür:' : 'Anladığımız:';
+  };
+  refText.addEventListener('input', () => {
+    if (!refManual) refType.value = classifyEvent(refText.value) || '';
+    refBadge();
+  });
+  refType.addEventListener('change', () => { refManual = !!refType.value; refBadge(); });
+  $('refGo').addEventListener('click', () => {
+    const ev = { text: refText.value.trim(), type: refType.value, date: $('refDate').value, precision: $('refPrec').value };
+    const errs = [];
+    if (!ev.text && !ev.type) errs.push('Ne olduğunu yaz.');
+    else if (!ev.type) errs.push('Bir tür seç.');
+    if (!ev.date) errs.push('Tarih gir.');
+    $('refError').textContent = errs.join(' ');
+    if (errs.length) return;
+    // Replace an empty row if there is one, otherwise append.
+    const empty = [...$('events').querySelectorAll('.event')].find((r) => !r.querySelector('.ev-text').value && !r.querySelector('.ev-date').value);
+    if (empty) empty.remove();
+    addEventRow(ev);
+    save();
+    $('form').requestSubmit();
+  });
 
   $('revealTruth')?.addEventListener('click', () => {
     const [h, m] = $('trueTime').value.split(':').map(Number);

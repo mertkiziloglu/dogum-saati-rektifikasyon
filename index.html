@@ -3,40 +3,30 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Doğum Saati Rektifikasyonu — ücretsiz ve dürüst</title>
-  <meta name="description" content="Hayatınızdaki olaylardan doğum saatinizi tahmin etmeye çalışan, ücretsiz ve tamamen tarayıcıda çalışan bir araç. Sonuçlarını rastgele tarihlerle sınar." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%235b5bd6' stroke-width='3'/><path d='M16 8v8l5 3' stroke='%235b5bd6' stroke-width='3' fill='none' stroke-linecap='round'/></svg>" />
+  <title>Doğum Saati Bulucu</title>
+  <meta name="description" content="Hayatınızdaki olaylardan doğum saatinizi tahmin eden, ücretsiz ve tamamen tarayıcıda çalışan araç." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%236d5ef5' stroke-width='3'/><path d='M16 8v8l5 3' stroke='%236d5ef5' stroke-width='3' fill='none' stroke-linecap='round'/></svg>" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <header class="site-header">
+  <header class="hero">
     <div class="wrap">
-      <h1>Doğum Saati Rektifikasyonu</h1>
-      <p class="lede">Hayatınızdaki önemli olaylardan doğum saatinizi tahmin etmeye çalışır,
-        sonra bu tahminin rastgele tarihlerden daha iyi olup olmadığını sınar.</p>
-      <ul class="badges">
-        <li>Ücretsiz</li>
-        <li>Tamamen tarayıcınızda çalışır</li>
-        <li>Verileriniz hiçbir sunucuya gönderilmez</li>
-      </ul>
+      <span class="eyebrow">Ücretsiz · Verileriniz cihazınızdan çıkmaz</span>
+      <h1>Doğum saatini<br /><span class="grad">olaylardan bul</span></h1>
+      <p class="lede">Doğum günün ve hayatındaki önemli olaylar yeterli. Sana en olası 3 saati gösterelim.</p>
+      <details class="disclaimer">
+        <summary>Eğlence amaçlıdır; yöntemin işe yaradığı bilimsel olarak gösterilmemiştir.</summary>
+        <p>Bulabildiğimiz tek bilgisayarlı test (63 kişi) saati şanstan iyi bulamadı. Astrolojinin kontrollü
+          testleri de (ör. Carlson, <i>Nature</i> 1985) şans düzeyinde kaldı. Bu yüzden araç her hesabı
+          rastgele tarihlerle de tekrarlayıp kıyaslar.</p>
+      </details>
     </div>
   </header>
 
   <main class="wrap">
-    <details class="notice" open>
-      <summary>Başlamadan önce bilmeniz gerekenler</summary>
-      <p>Rektifikasyon için para alan çok kişi var, ama araştırmamızda yöntemin işe yaradığını gösteren kontrollü bir test bulamadık.
-        Doğrulayabildiğimiz tek bilgisayarlı test (63 kişi, hakemli değil) saati şanstan daha iyi bulamadı.
-        Şanstan iyi çıkan tek şey gündüz/gece ayrımıydı (yaklaşık %70).
-        Astrolojinin genel kontrollü testleri de (ör. Carlson, <i>Nature</i> 1985) şans düzeyinde kaldı.</p>
-      <p>Bu yüzden bu araç size tek bir saat söylemez. Bir olasılık dağılımı gösterir ve her hesabı aynı haritada
-        <b>rastgele seçilmiş tarihlerle</b> tekrarlayarak kıyaslar.
-        Kendi saatini bilenler “Test modu” ile aracı sınayabilir.</p>
-    </details>
-
     <form id="form" novalidate>
       <section class="card">
-        <h2><span class="step">1</span> Doğum bilgileri</h2>
+        <h2><span class="step">1</span> Ne zaman, nerede doğdun?</h2>
         <div class="grid two">
           <label>Doğum tarihi
             <input type="date" id="birthDate" required />
@@ -53,62 +43,61 @@
             <input type="number" id="lon" step="0.0001" min="-180" max="180" placeholder="28.9784" />
           </label>
         </div>
-        <div class="grid two">
-          <label>Saat dilimi
-            <select id="tzMode">
-              <option value="iana">Otomatik (tarihsel kurallar)</option>
-              <option value="offset">Sabit UTC farkı gireceğim</option>
-              <option value="lmt">Yerel ortalama zaman (1910 öncesi için)</option>
+
+        <div class="seg" role="radiogroup" aria-label="Doğum saati hakkında ne biliyorsun?">
+          <label><input type="radio" name="win" value="full" checked /><span>Saatimi hiç bilmiyorum</span></label>
+          <label><input type="radio" name="win" value="approx" /><span>Aşağı yukarı biliyorum</span></label>
+        </div>
+        <div class="grid two" id="approxWrap" hidden>
+          <label>Tahmini saat
+            <input type="time" id="approxTime" value="12:00" />
+          </label>
+          <label>Ne kadar emin?
+            <select id="approxSpan">
+              <option value="60">± 1 saat</option>
+              <option value="120" selected>± 2 saat</option>
+              <option value="180">± 3 saat</option>
+              <option value="240">± 4 saat</option>
+              <option value="360">± 6 saat</option>
             </select>
           </label>
-          <label id="offsetWrap" hidden>UTC farkı (saat)
-            <input type="number" id="offsetHours" step="0.25" min="-12" max="14" value="3" />
-          </label>
         </div>
-        <p class="hint" id="tzInfo"></p>
 
-        <fieldset class="window">
-          <legend>Doğum saati hakkında ne biliyorsunuz?</legend>
-          <label class="radio"><input type="radio" name="win" value="full" checked /> Hiç bilmiyorum (tüm gün aranır)</label>
-          <label class="radio"><input type="radio" name="win" value="approx" /> Yaklaşık biliyorum</label>
-          <div class="grid two" id="approxWrap" hidden>
-            <label>Tahmini saat
-              <input type="time" id="approxTime" value="12:00" />
-            </label>
-            <label>Belirsizlik
-              <select id="approxSpan">
-                <option value="60">± 1 saat</option>
-                <option value="120" selected>± 2 saat</option>
-                <option value="180">± 3 saat</option>
-                <option value="240">± 4 saat</option>
-                <option value="360">± 6 saat</option>
+        <details class="adv">
+          <summary>Saat dilimi ayarı</summary>
+          <div class="grid two">
+            <label>Saat dilimi
+              <select id="tzMode">
+                <option value="iana">Otomatik (tarihsel kurallar)</option>
+                <option value="offset">Sabit UTC farkı gireceğim</option>
+                <option value="lmt">Yerel ortalama zaman (1910 öncesi)</option>
               </select>
             </label>
+            <label id="offsetWrap" hidden>UTC farkı (saat)
+              <input type="number" id="offsetHours" step="0.25" min="-12" max="14" value="3" />
+            </label>
           </div>
-        </fieldset>
+        </details>
+        <p class="hint" id="tzInfo"></p>
       </section>
 
       <section class="card">
-        <h2><span class="step">2</span> Hayatınızdaki olaylar</h2>
-        <p class="hint">En az 3, tercihen 5–10 olay girin. Tarihi gün olarak bildiğiniz olaylar en değerlisidir.
-          Sadece “işe yarar” görünenleri değil, hatırladığınız önemli olayların hepsini girin.</p>
+        <h2><span class="step">2</span> Hayatında neler oldu?</h2>
+        <p class="hint">Kendi cümlelerinle yaz, türünü biz tahmin edelim. En az 3, ideal 5–10 olay.</p>
         <div id="events" class="events"></div>
         <div class="row-actions">
           <button type="button" class="btn ghost" id="addEvent">+ Olay ekle</button>
-          <button type="button" class="btn ghost" id="loadDemo">Örnek doldur (sentetik)</button>
-          <button type="button" class="btn ghost danger" id="clearAll">Formu temizle</button>
+          <button type="button" class="btn link" id="loadDemo">Örnekle doldur</button>
+          <button type="button" class="btn link danger" id="clearAll">Temizle</button>
         </div>
-        <p class="hint warn" id="demoNote" hidden>Bu örnek gerçek bir kişi değil. Olaylar, aracın yazılımını sınamak için
-          gerçek haritada transit ve solar arc temaslarına denk gelen tarihlere <b>bilerek yerleştirildi</b>.
-          Burada saatin tutması aracın gerçek hayatta işe yaradığını göstermez.</p>
+        <p class="hint warn" id="demoNote" hidden>Bu örnek gerçek biri değil; olaylar test için bilerek yerleştirildi.</p>
       </section>
 
-      <section class="card">
-        <h2><span class="step">3</span> Test modu <span class="opt">(isteğe bağlı)</span></h2>
-        <label class="check"><input type="checkbox" id="testMode" /> Gerçek doğum saatini biliyorum, aracı sınamak istiyorum</label>
+      <details class="card test" id="testCard">
+        <summary><span class="step ghost">3</span> Gerçek saatimi biliyorum, aracı sınamak istiyorum</summary>
+        <label class="check"><input type="checkbox" id="testMode" /> Test modunu aç</label>
         <div id="testWrap" hidden>
-          <p class="hint">Gerçek saat hesaplamada <b>kullanılmaz</b>. Sonuç çıktıktan sonra karşılaştırma için açılır.
-            Bir arkadaşınızı test ediyorsanız olayları, gerçek saate bakmadan girin.</p>
+          <p class="hint">Gerçek saat hesapta kullanılmaz, sonuçtan sonra karşılaştırma için açılır.</p>
           <div class="grid two">
             <label>Gerçek doğum saati
               <input type="time" id="trueTime" class="masked" autocomplete="off" />
@@ -123,10 +112,10 @@
             </label>
           </div>
         </div>
-      </section>
+      </details>
 
       <div class="submit-row">
-        <button type="submit" class="btn primary" id="run">Hesapla</button>
+        <button type="submit" class="btn primary" id="run">Saatimi bul</button>
         <div class="progress" id="progress" hidden><div class="bar" id="bar"></div></div>
         <p class="error" id="error" role="alert"></p>
       </div>
@@ -137,26 +126,24 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p><b>Nasıl çalışır?</b> Gününüzün her 4 dakikası bir aday saattir. Her aday için dış gezegen transitleri,
-        solar arc direksiyonları, progresyonlar ve yıllık profeksiyonlar olay tarihlerinizle karşılaştırılır.
-        Sonra aynı hesap, olay tarihleri rastgele seçilerek 60 kez tekrarlanır ve gerçek olaylarınızın bu rastgele
-        sonuçlardan ne kadar ayrıştığı ölçülür. Ayrıntılar ve tüm kaynaklar proje belgelerinde
-        (<code>docs/</code>).</p>
-      <p>Kaynaklar:
-        <a href="https://stellium.readthedocs.io/en/stable/development/specs/rectification/RECTIFICATION_REPORT.html" target="_blank" rel="noopener">Stellium rektifikasyon testi (2026)</a> ·
-        <a href="https://ui.adsabs.harvard.edu/abs/1985Natur.318..419C/abstract" target="_blank" rel="noopener">Carlson, Nature (1985)</a> ·
-        <a href="https://astrology-and-science.com/D-psia1.htm" target="_blank" rel="noopener">Dean &amp; Kelly (2003)</a> ·
-        <a href="https://www.iana.org/time-zones/theory.html" target="_blank" rel="noopener">IANA saat dilimi verisi</a></p>
-      <p class="muted">Gezegen hesapları: astronomy-engine (MIT). Sonuçlar eğlence ve kendini test etme amaçlıdır.</p>
+      <p>Her 4 dakika bir aday saat sayılır; transitler, solar arc, progresyonlar ve profeksiyonlar olaylarınla
+        karşılaştırılır, sonra aynı hesap rastgele tarihlerle 60 kez tekrarlanır.
+        <a href="https://stellium.readthedocs.io/en/stable/development/specs/rectification/RECTIFICATION_REPORT.html" target="_blank" rel="noopener">Stellium testi</a> ·
+        <a href="https://ui.adsabs.harvard.edu/abs/1985Natur.318..419C/abstract" target="_blank" rel="noopener">Carlson 1985</a> ·
+        <a href="https://astrology-and-science.com/D-psia1.htm" target="_blank" rel="noopener">Dean &amp; Kelly 2003</a></p>
     </div>
   </footer>
 
   <template id="eventRow">
     <div class="event">
-      <select class="ev-type" aria-label="Olay türü"></select>
-      <input type="date" class="ev-date" aria-label="Olay tarihi" />
+      <input type="text" class="ev-text" aria-label="Ne oldu?" maxlength="140" />
+      <input type="date" class="ev-date" aria-label="Ne zaman?" />
       <select class="ev-prec" aria-label="Tarih kesinliği"></select>
       <button type="button" class="icon-btn ev-del" aria-label="Olayı sil" title="Sil">×</button>
+      <div class="ev-typebar">
+        <span class="ev-badge" aria-hidden="true"></span>
+        <select class="ev-type" aria-label="Olay türü"></select>
+      </div>
     </div>
   </template>
 
