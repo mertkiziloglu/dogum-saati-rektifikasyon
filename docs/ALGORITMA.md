@@ -82,7 +82,10 @@ olaylar girilirse girilsin yüksek puan alır. Terpstra'nın testlerinde "rastge
 veri de tepe üretti" bulgusu bunun sonucu. Bu yüzden:
 
 1. Aynı harita 60 kez yeniden puanlanır. Her seferinde olayların türü ve
-   kesinliği aynı kalır, sadece **tarihleri rastgele** seçilir.
+   kesinliği aynı kalır, sadece **tarihleri rastgele** seçilir. Rastgele
+   tarihler kişinin gerçek olaylarının kapsadığı dönemden (±1 yıl, 1 yaşından
+   önce değil) seçilir; solar arc ve profeksiyon yaşa bağlı olduğu için
+   rastgele olaylar benzer yaşlarda kalır.
 2. Her aday saat için bu 60 çalıştırmanın ortalaması (μ) ve standart sapması (σ)
    bulunur.
 3. Gerçek olayların z-skoru hesaplanır: `z = (gerçek − μ) / σ`.
@@ -99,9 +102,21 @@ standartlaştırılır.
 
 `p = (1 + gerçeği geçen rastgele çalıştırma sayısı) / 61`
 
-`p < 0,05` ise sonuç **"destekleniyor"**, değilse **"desteklenmiyor"** olarak
-etiketlenir. 100 sentetik rastgele vakada "destekleniyor" oranı %3 çıktı
-(beklenen ≤ %5).
+`p < 0,05` ise sonuç "rastgeleden güçlü" sayılır.
+
+**Bu test tek kişide neredeyse hiç ayırt edici değil** (100'er sentetik vaka,
+60 tekrar, `reports/`):
+
+| Set | "Rastgeleden güçlü" oranı |
+|---|---|
+| Negatif kontrol (sinyal yok) | %6 |
+| Seyreltilmiş pozitif (7 olayın 3'ü yerleştirilmiş) | %4 |
+| Tam pozitif (7 olayın 7'si yerleştirilmiş) | %7 |
+
+Bu yüzden arayüz bu kararı manşet olarak kullanmaz. Sadece bilgi olarak
+gösterir ve tek kişilik sonucun güvenilir olamayacağını açıkça yazar.
+Aracın işe yarayıp yaramadığı çok kişilik testle (sıralama yüzdeliği,
+`TEST_PLANI.md`) ölçülür.
 
 ## 7. Sıcaklığın (T) seçimi
 
@@ -114,11 +129,17 @@ belirler: güven aralıkları ve gündüz/gece olasılığı.
   %80'lik aralık gerçek saati %80 oranında içermelidir.
 - **Seçim:** T, sentetik pozitif kontrolde (sinyal bilerek yerleştirilmiş) bu
   koşulu en iyi sağlayan değer olarak `scripts/calibrate-temperature.mjs` ile
-  seçildi. T = 0,5'te %80'lik aralık %83, %50'lik aralık %57 kapsadı.
-- **Sonuç:** Destek testi "desteklenmiyor" diyorsa aralıklar bir anlam taşımaz.
-  Arayüz bunu açıkça yazar.
+  seçildi (100 vaka; `reports/temperature-calibration.txt`). T = 0,5'te
+  %80'lik aralık %84, %50'lik aralık %53 kapsadı.
+- **Sonuç:** Model yanlışsa aralıklar bir anlam taşımaz; arayüz bunu açıkça
+  yazar.
 
 ## 8. Bilinen sınırlamalar
+
+- **Tek kişilik karar zayıf:** "Rastgeleden güçlü mü?" testi, yerleştirilmiş
+  sinyalde bile vakaların sadece ~%7'sini yakaladı (§6). Sıralama yüzdeliği ise
+  çok kişide sinyali güçlü biçimde yakalıyor (tam pozitifte 0,92, seyreltilmişte
+  0,75, negatifte 0,48).
 
 - **Açı simetrisi:** Sert açılar (kavuşum, kare, karşıtlık) 90°'lik simetri
   yaratır. Aynı transit, yükselen derecesi 90° veya 180° farklı (yaklaşık 6 veya

@@ -354,9 +354,12 @@ export function rectify(input, opts = {}) {
   // Null reruns: same chart, same event types/precisions, random dates.
   const seed = input.seed ?? hashString(JSON.stringify([input.birthDate, input.lat, input.lon, input.events]));
   const rng = mulberry32(seed);
+  // Random dates are drawn from the span of the person's real events (±1
+  // year, never before age 1), so null events live at comparable ages:
+  // solar arcs and profections depend on age.
   const evMs = input.events.map((e) => Date.parse(`${e.date}T12:00:00Z`));
-  const loMs = Math.min(birthRefMs + 0.5 * YEAR_MS, ...evMs);
-  const hiMs = Math.max(...evMs, loMs + 2 * YEAR_MS);
+  const loMs = Math.max(birthRefMs + YEAR_MS, Math.min(...evMs) - YEAR_MS);
+  const hiMs = Math.max(Math.max(...evMs) + YEAR_MS, loMs + 2 * YEAR_MS);
   const nulls = [];
   const nullPrepared = [];
   for (let k = 0; k < K; k++) {
@@ -453,26 +456,31 @@ export function scoreAgainstTruth(input, result, trueMin) {
   const trueNatalSun = bodyLongitude('Sun', localToUtc(input.birthDate, trueMin, input.tz, input.lon));
   const trueIsDay = norm360(trueNatalSun - trueAng.asc) > 180;
 
+  const lo = g[0].min;
+  const hi = g[g.length - 1].min + step;
+  const outsideWindow = trueMin < lo || trueMin >= hi;
+
   let massNear60 = 0;
-  let pAtTruth = 0;
-  let nearest = 0;
-  for (let i = 0; i < g.length; i++) {
-    if (Math.abs(g[i].min - trueMin) <= 60) massNear60 += g[i].p;
-    if (Math.abs(g[i].min - trueMin) < Math.abs(g[nearest].min - trueMin)) nearest = i;
-  }
-  pAtTruth = g[nearest].p;
-  const rankPct = g.filter((c) => c.p <= pAtTruth).length / g.length; // 1.0 = truth is the top cell
+  for (const c of g) if (Math.abs(c.min + step / 2 - trueMin) <= 60) massNear60 += c.p;
+  // Grid cell that contains the true time (clamped to the window).
+  const cell = Math.min(g.length - 1, Math.max(0, Math.floor((trueMin - lo) / step)));
+  const pAtTruth = g[cell].p;
+  // Mid-rank percentile of the truth cell: exactly 0.5 on average when the
+  // posterior carries no information about the true time.
+  const below = g.filter((c) => c.p < pAtTruth).length;
+  const ties = g.filter((c) => c.p === pAtTruth).length;
+  const rankPct = (below + ties / 2) / g.length;
   const inSegs = (segs) => segs.some((s) => trueMin >= s.startMin && trueMin < s.endMin);
 
   // Chance baselines on the same window and metric.
-  const lo = g[0].min;
-  const hi = g[g.length - 1].min + step;
   const len = hi - lo;
-  const randomExpErr = ((trueMin - lo) ** 2 + (hi - trueMin) ** 2) / (2 * len);
-  const chanceWithin = (k) => (Math.min(hi, trueMin + k) - Math.max(lo, trueMin - k)) / len;
+  const t = Math.min(hi, Math.max(lo, trueMin));
+  const randomExpErr = ((t - lo) ** 2 + (hi - t) ** 2) / (2 * len);
+  const chanceWithin = (k) => Math.max(0, Math.min(hi, trueMin + k) - Math.max(lo, trueMin - k)) / len;
   const ascBase = g.filter((c) => signIndex(c.asc) === trueSign).length / g.length;
 
   return {
+    outsideWindow,
     errorMin: err,
     within15: err <= 15, within30: err <= 30, within60: err <= 60,
     ascSignHit: signIndex(map.asc) === trueSign,

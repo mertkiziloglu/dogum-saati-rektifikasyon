@@ -1530,6 +1530,3576 @@
      "precision": "day"
     }
    ]
+  },
+  {
+   "id": "negative-control-31",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Niğde",
+   "birthDate": "1976-02-10",
+   "lat": 37.97,
+   "lon": 34.68,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1976-02-10T21:19:00.000Z",
+   "events": [
+    {
+     "type": "legal",
+     "date": "1994-08-04",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "1995-02-10",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "1999-02-11",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2004-01-18",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2015-04-23",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2021-09-04",
+     "precision": "month"
+    },
+    {
+     "type": "relocation",
+     "date": "2021-10-02",
+     "precision": "year"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-32",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Konya",
+   "birthDate": "1998-01-11",
+   "lat": 37.87,
+   "lon": 32.48,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1998-01-11T16:15:00.000Z",
+   "events": [
+    {
+     "type": "separation",
+     "date": "2014-05-20",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "2016-04-28",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2017-12-04",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2024-01-29",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2024-07-03",
+     "precision": "year"
+    },
+    {
+     "type": "relocation",
+     "date": "2025-04-13",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2025-12-19",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-33",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Kars",
+   "birthDate": "1980-09-02",
+   "lat": 40.6,
+   "lon": 43.1,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1980-09-02T06:49:00.000Z",
+   "events": [
+    {
+     "type": "accident",
+     "date": "2003-03-23",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2005-05-08",
+     "precision": "month"
+    },
+    {
+     "type": "career_down",
+     "date": "2007-02-21",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2011-09-24",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2018-01-10",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2021-04-30",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2025-05-20",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-34",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Rize",
+   "birthDate": "1972-02-09",
+   "lat": 41.02,
+   "lon": 40.52,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1972-02-09T19:18:00.000Z",
+   "events": [
+    {
+     "type": "legal",
+     "date": "1991-11-10",
+     "precision": "month"
+    },
+    {
+     "type": "marriage",
+     "date": "1992-09-20",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "1996-09-29",
+     "precision": "year"
+    },
+    {
+     "type": "career_up",
+     "date": "2008-05-17",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2016-03-05",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2017-04-26",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2024-01-27",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-35",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Ankara",
+   "birthDate": "1988-10-08",
+   "lat": 39.93,
+   "lon": 32.86,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1988-10-08T11:44:00.000Z",
+   "events": [
+    {
+     "type": "relocation",
+     "date": "2006-06-29",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2010-12-30",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2012-06-02",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2019-11-02",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2022-02-19",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2022-08-20",
+     "precision": "year"
+    },
+    {
+     "type": "relocation",
+     "date": "2026-04-16",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-36",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Konya",
+   "birthDate": "1989-08-23",
+   "lat": 37.87,
+   "lon": 32.48,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1989-08-23T07:32:00.000Z",
+   "events": [
+    {
+     "type": "career_down",
+     "date": "2013-09-24",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2014-05-02",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2014-08-18",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2015-03-12",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2015-08-23",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2016-08-30",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2020-10-13",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-37",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Yalova",
+   "birthDate": "1978-10-13",
+   "lat": 40.65,
+   "lon": 29.27,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1978-10-13T20:50:00.000Z",
+   "events": [
+    {
+     "type": "legal",
+     "date": "2001-05-29",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2012-05-15",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2012-05-26",
+     "precision": "year"
+    },
+    {
+     "type": "separation",
+     "date": "2012-06-25",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2016-02-27",
+     "precision": "year"
+    },
+    {
+     "type": "separation",
+     "date": "2022-03-26",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2023-12-17",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-38",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Kastamonu",
+   "birthDate": "1983-11-18",
+   "lat": 41.38,
+   "lon": 33.78,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1983-11-18T10:12:00.000Z",
+   "events": [
+    {
+     "type": "separation",
+     "date": "2003-07-08",
+     "precision": "year"
+    },
+    {
+     "type": "career_down",
+     "date": "2016-03-31",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2017-06-25",
+     "precision": "year"
+    },
+    {
+     "type": "marriage",
+     "date": "2017-09-20",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2019-01-19",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2019-09-28",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2024-07-01",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-39",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Burdur",
+   "birthDate": "1992-12-14",
+   "lat": 37.72,
+   "lon": 30.29,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1992-12-14T03:53:00.000Z",
+   "events": [
+    {
+     "type": "separation",
+     "date": "2010-05-05",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2014-11-16",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2019-03-17",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2019-06-26",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2019-10-01",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2021-05-30",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2024-07-11",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-40",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Aydın",
+   "birthDate": "1986-11-26",
+   "lat": 37.85,
+   "lon": 27.85,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1986-11-26T14:10:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "2005-09-01",
+     "precision": "month"
+    },
+    {
+     "type": "legal",
+     "date": "2009-11-24",
+     "precision": "year"
+    },
+    {
+     "type": "legal",
+     "date": "2011-01-31",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2013-07-21",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2014-07-30",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2019-10-30",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2023-07-20",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-41",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Giresun",
+   "birthDate": "1992-11-09",
+   "lat": 40.91,
+   "lon": 38.39,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1992-11-09T14:40:00.000Z",
+   "events": [
+    {
+     "type": "career_up",
+     "date": "2011-09-22",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2016-03-19",
+     "precision": "year"
+    },
+    {
+     "type": "education",
+     "date": "2016-11-09",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2017-03-03",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2017-03-03",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2022-10-12",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2023-08-07",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-42",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Erzincan",
+   "birthDate": "1991-03-13",
+   "lat": 39.75,
+   "lon": 39.49,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1991-03-13T07:05:00.000Z",
+   "events": [
+    {
+     "type": "relocation",
+     "date": "2008-09-26",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2009-03-15",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2010-06-10",
+     "precision": "year"
+    },
+    {
+     "type": "child_birth",
+     "date": "2012-10-01",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2014-03-16",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2014-07-06",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2016-07-01",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-43",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Şırnak",
+   "birthDate": "1973-12-11",
+   "lat": 37.52,
+   "lon": 42.46,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1973-12-11T20:42:00.000Z",
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1994-11-07",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2000-01-08",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2009-10-25",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2011-04-09",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2013-07-02",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2014-04-26",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2023-11-15",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-44",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Nevşehir",
+   "birthDate": "1974-01-09",
+   "lat": 38.62,
+   "lon": 34.71,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1974-01-09T13:20:00.000Z",
+   "events": [
+    {
+     "type": "accident",
+     "date": "1991-05-04",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "1992-12-15",
+     "precision": "month"
+    },
+    {
+     "type": "marriage",
+     "date": "1993-02-12",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "1993-07-12",
+     "precision": "year"
+    },
+    {
+     "type": "marriage",
+     "date": "2005-09-09",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2020-01-25",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2022-01-31",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-45",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Iğdır",
+   "birthDate": "1999-02-06",
+   "lat": 39.92,
+   "lon": 44.04,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1999-02-06T11:16:00.000Z",
+   "events": [
+    {
+     "type": "career_down",
+     "date": "2018-02-15",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2019-05-02",
+     "precision": "year"
+    },
+    {
+     "type": "legal",
+     "date": "2020-08-30",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2021-10-10",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2022-02-11",
+     "precision": "month"
+    },
+    {
+     "type": "relocation",
+     "date": "2023-08-02",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2026-01-15",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-46",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Isparta",
+   "birthDate": "1972-11-06",
+   "lat": 37.76,
+   "lon": 30.55,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1972-11-06T12:37:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "1990-01-04",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "1992-08-08",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "1995-01-03",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2015-11-17",
+     "precision": "month"
+    },
+    {
+     "type": "legal",
+     "date": "2017-07-14",
+     "precision": "month"
+    },
+    {
+     "type": "marriage",
+     "date": "2017-10-11",
+     "precision": "month"
+    },
+    {
+     "type": "legal",
+     "date": "2019-09-17",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-47",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Bitlis",
+   "birthDate": "1974-01-08",
+   "lat": 38.4,
+   "lon": 42.11,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1974-01-08T08:08:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "1991-12-06",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2010-10-25",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2012-03-01",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2013-07-19",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2015-09-13",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2021-02-27",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2023-10-19",
+     "precision": "year"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-48",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Balıkesir",
+   "birthDate": "1975-07-27",
+   "lat": 39.65,
+   "lon": 27.88,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1975-07-27T04:20:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "1992-11-12",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2005-04-15",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2006-04-06",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2006-05-01",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2020-11-19",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2022-03-23",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2024-12-25",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-49",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Şırnak",
+   "birthDate": "1981-11-22",
+   "lat": 37.52,
+   "lon": 42.46,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1981-11-22T09:36:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "2003-01-26",
+     "precision": "year"
+    },
+    {
+     "type": "career_down",
+     "date": "2008-02-23",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2012-02-18",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2020-11-20",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2024-04-04",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2025-08-23",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2025-10-13",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-50",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Amasya",
+   "birthDate": "1992-02-04",
+   "lat": 40.65,
+   "lon": 35.83,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1992-02-03T22:51:00.000Z",
+   "events": [
+    {
+     "type": "career_down",
+     "date": "2009-10-11",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2010-05-24",
+     "precision": "month"
+    },
+    {
+     "type": "legal",
+     "date": "2012-06-27",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2013-11-18",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2016-09-29",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2018-03-20",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2026-04-17",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-51",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Adıyaman",
+   "birthDate": "1999-09-26",
+   "lat": 37.76,
+   "lon": 38.28,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1999-09-26T17:42:00.000Z",
+   "events": [
+    {
+     "type": "parent_death",
+     "date": "2016-12-10",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2017-11-26",
+     "precision": "year"
+    },
+    {
+     "type": "accident",
+     "date": "2019-04-14",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2019-04-16",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2019-12-12",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2020-11-27",
+     "precision": "month"
+    },
+    {
+     "type": "relocation",
+     "date": "2023-08-17",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-52",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Burdur",
+   "birthDate": "1988-05-07",
+   "lat": 37.72,
+   "lon": 30.29,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1988-05-07T10:52:00.000Z",
+   "events": [
+    {
+     "type": "career_up",
+     "date": "2004-07-23",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2008-11-14",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2011-04-26",
+     "precision": "month"
+    },
+    {
+     "type": "child_birth",
+     "date": "2011-08-08",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2022-10-16",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2024-07-24",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2026-05-03",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-53",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Şanlıurfa",
+   "birthDate": "1972-05-15",
+   "lat": 37.16,
+   "lon": 38.79,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1972-05-15T10:23:00.000Z",
+   "events": [
+    {
+     "type": "accident",
+     "date": "1995-05-08",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2001-06-17",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "2005-12-09",
+     "precision": "year"
+    },
+    {
+     "type": "marriage",
+     "date": "2007-03-11",
+     "precision": "month"
+    },
+    {
+     "type": "relocation",
+     "date": "2013-06-08",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2022-01-24",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2024-02-04",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-54",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Manisa",
+   "birthDate": "1993-03-21",
+   "lat": 38.61,
+   "lon": 27.43,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1993-03-21T16:59:00.000Z",
+   "events": [
+    {
+     "type": "legal",
+     "date": "2010-05-23",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2011-10-22",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2015-03-10",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2020-12-16",
+     "precision": "month"
+    },
+    {
+     "type": "child_birth",
+     "date": "2021-01-17",
+     "precision": "month"
+    },
+    {
+     "type": "marriage",
+     "date": "2021-05-13",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2022-01-08",
+     "precision": "year"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-55",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Niğde",
+   "birthDate": "1983-11-18",
+   "lat": 37.97,
+   "lon": 34.68,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1983-11-18T15:56:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "1999-11-22",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2003-02-07",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2006-07-28",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2008-12-21",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2018-12-23",
+     "precision": "year"
+    },
+    {
+     "type": "accident",
+     "date": "2024-02-05",
+     "precision": "year"
+    },
+    {
+     "type": "career_up",
+     "date": "2026-06-19",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-56",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Erzincan",
+   "birthDate": "1981-01-24",
+   "lat": 39.75,
+   "lon": 39.49,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1981-01-24T06:50:00.000Z",
+   "events": [
+    {
+     "type": "parent_death",
+     "date": "1998-01-17",
+     "precision": "year"
+    },
+    {
+     "type": "child_birth",
+     "date": "1999-08-05",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2012-07-02",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2015-03-09",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2017-01-19",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2017-07-08",
+     "precision": "year"
+    },
+    {
+     "type": "career_down",
+     "date": "2024-04-23",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-57",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Malatya",
+   "birthDate": "1985-07-12",
+   "lat": 38.35,
+   "lon": 38.31,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1985-07-12T12:58:00.000Z",
+   "events": [
+    {
+     "type": "separation",
+     "date": "2002-02-23",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2009-10-07",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2017-05-24",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2018-02-07",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2018-12-18",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2021-04-06",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2024-08-26",
+     "precision": "year"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-58",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Denizli",
+   "birthDate": "1992-11-02",
+   "lat": 37.78,
+   "lon": 29.09,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1992-11-01T22:35:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "2012-09-06",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2013-02-18",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2019-10-06",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2020-02-21",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2025-10-18",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "2026-01-15",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2026-02-22",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-59",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Aksaray",
+   "birthDate": "1979-11-17",
+   "lat": 38.37,
+   "lon": 34.03,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1979-11-17T17:28:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "2001-11-14",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2003-09-15",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2004-10-27",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2007-08-14",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2009-08-13",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2010-06-15",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2020-10-13",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-60",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Burdur",
+   "birthDate": "1997-10-27",
+   "lat": 37.72,
+   "lon": 30.29,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1997-10-27T10:16:00.000Z",
+   "events": [
+    {
+     "type": "relocation",
+     "date": "2019-11-30",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2020-09-24",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2022-06-04",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2022-10-08",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2026-01-06",
+     "precision": "year"
+    },
+    {
+     "type": "education",
+     "date": "2026-01-17",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2026-01-23",
+     "precision": "year"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-61",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Tunceli",
+   "birthDate": "1989-01-04",
+   "lat": 39.11,
+   "lon": 39.55,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1989-01-04T15:28:00.000Z",
+   "events": [
+    {
+     "type": "career_down",
+     "date": "2012-04-07",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2014-01-24",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2015-02-05",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2021-04-16",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2024-08-18",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2025-10-21",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2026-03-18",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-62",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Siirt",
+   "birthDate": "1992-08-13",
+   "lat": 37.93,
+   "lon": 41.94,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1992-08-13T00:44:00.000Z",
+   "events": [
+    {
+     "type": "career_up",
+     "date": "2008-10-09",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2010-07-26",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2016-08-23",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2022-04-26",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2023-03-25",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2025-01-07",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2025-05-08",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-63",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Şırnak",
+   "birthDate": "1995-12-09",
+   "lat": 37.52,
+   "lon": 42.46,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1995-12-08T22:10:00.000Z",
+   "events": [
+    {
+     "type": "legal",
+     "date": "2012-06-16",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2013-06-21",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2019-07-12",
+     "precision": "month"
+    },
+    {
+     "type": "education",
+     "date": "2019-11-11",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2020-09-18",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2021-04-11",
+     "precision": "month"
+    },
+    {
+     "type": "education",
+     "date": "2022-07-02",
+     "precision": "year"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-64",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Erzurum",
+   "birthDate": "1976-03-06",
+   "lat": 39.9,
+   "lon": 41.27,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1976-03-06T14:10:00.000Z",
+   "events": [
+    {
+     "type": "parent_death",
+     "date": "1993-06-09",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "1994-02-17",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "1995-12-09",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "1996-03-21",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2005-01-13",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2009-10-21",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2016-09-25",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-65",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Afyonkarahisar",
+   "birthDate": "1996-11-23",
+   "lat": 38.76,
+   "lon": 30.54,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1996-11-22T23:02:00.000Z",
+   "events": [
+    {
+     "type": "parent_death",
+     "date": "2013-03-17",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2013-04-10",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2015-10-12",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2016-04-26",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2022-08-25",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2023-09-05",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2025-05-09",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-66",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Batman",
+   "birthDate": "1984-08-10",
+   "lat": 37.89,
+   "lon": 41.13,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1984-08-10T09:35:00.000Z",
+   "events": [
+    {
+     "type": "career_down",
+     "date": "2005-03-28",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2010-05-13",
+     "precision": "year"
+    },
+    {
+     "type": "career_up",
+     "date": "2012-05-28",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2015-12-13",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2017-06-14",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2018-11-11",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2022-12-23",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-67",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Tekirdağ",
+   "birthDate": "1973-06-20",
+   "lat": 40.98,
+   "lon": 27.51,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1973-06-20T06:09:00.000Z",
+   "events": [
+    {
+     "type": "parent_death",
+     "date": "1997-12-31",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2004-06-13",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2006-03-21",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2007-04-19",
+     "precision": "year"
+    },
+    {
+     "type": "career_down",
+     "date": "2014-07-01",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2016-05-19",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2024-02-08",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-68",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Şırnak",
+   "birthDate": "1992-12-04",
+   "lat": 37.52,
+   "lon": 42.46,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1992-12-04T21:38:00.000Z",
+   "events": [
+    {
+     "type": "separation",
+     "date": "2015-09-04",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2019-02-01",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2019-08-15",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2022-01-11",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2023-11-25",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2024-03-21",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "2024-06-26",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-69",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Afyonkarahisar",
+   "birthDate": "1991-10-03",
+   "lat": 38.76,
+   "lon": 30.54,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1991-10-03T02:19:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "2011-02-09",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2013-05-26",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2016-09-07",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2018-12-27",
+     "precision": "month"
+    },
+    {
+     "type": "career_down",
+     "date": "2020-06-28",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2022-09-13",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2023-06-26",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-70",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Yalova",
+   "birthDate": "1985-06-01",
+   "lat": 40.65,
+   "lon": 29.27,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1985-06-01T20:49:00.000Z",
+   "events": [
+    {
+     "type": "marriage",
+     "date": "2001-10-11",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2005-07-23",
+     "precision": "month"
+    },
+    {
+     "type": "legal",
+     "date": "2011-11-29",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2015-08-11",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2022-07-01",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2022-10-23",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2023-07-17",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-71",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Niğde",
+   "birthDate": "1999-09-25",
+   "lat": 37.97,
+   "lon": 34.68,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1999-09-24T22:31:00.000Z",
+   "events": [
+    {
+     "type": "career_down",
+     "date": "2015-11-05",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2017-01-30",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2019-04-04",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2020-09-30",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2021-10-22",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2022-07-15",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2026-05-23",
+     "precision": "year"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-72",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Çorum",
+   "birthDate": "1981-11-21",
+   "lat": 40.55,
+   "lon": 34.95,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1981-11-20T22:03:00.000Z",
+   "events": [
+    {
+     "type": "relocation",
+     "date": "2008-11-07",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2008-11-16",
+     "precision": "month"
+    },
+    {
+     "type": "career_down",
+     "date": "2010-12-30",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2012-11-02",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2012-11-17",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2019-06-06",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2022-10-25",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-73",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Konya",
+   "birthDate": "1988-12-20",
+   "lat": 37.87,
+   "lon": 32.48,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1988-12-20T09:27:00.000Z",
+   "events": [
+    {
+     "type": "career_up",
+     "date": "2007-01-22",
+     "precision": "month"
+    },
+    {
+     "type": "legal",
+     "date": "2009-03-07",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2009-10-11",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2012-12-03",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2013-08-24",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2014-06-02",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2019-01-25",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-74",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Zonguldak",
+   "birthDate": "1999-03-02",
+   "lat": 41.45,
+   "lon": 31.79,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1999-03-02T02:19:00.000Z",
+   "events": [
+    {
+     "type": "parent_death",
+     "date": "2016-05-10",
+     "precision": "month"
+    },
+    {
+     "type": "relocation",
+     "date": "2017-07-06",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2018-01-09",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2019-09-06",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2024-06-27",
+     "precision": "month"
+    },
+    {
+     "type": "relocation",
+     "date": "2024-08-06",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2026-04-02",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-75",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Siirt",
+   "birthDate": "1995-04-22",
+   "lat": 37.93,
+   "lon": 41.94,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1995-04-21T21:14:00.000Z",
+   "events": [
+    {
+     "type": "accident",
+     "date": "2012-05-25",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2012-07-02",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2016-07-07",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2019-03-14",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2024-11-14",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2024-11-19",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "2026-05-22",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-76",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Mardin",
+   "birthDate": "1992-11-27",
+   "lat": 37.31,
+   "lon": 40.74,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1992-11-27T05:57:00.000Z",
+   "events": [
+    {
+     "type": "parent_death",
+     "date": "2010-05-11",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2012-07-11",
+     "precision": "year"
+    },
+    {
+     "type": "separation",
+     "date": "2012-09-18",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2013-01-12",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2013-12-09",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2016-12-05",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2022-01-26",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-77",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Niğde",
+   "birthDate": "1990-11-28",
+   "lat": 37.97,
+   "lon": 34.68,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1990-11-28T01:34:00.000Z",
+   "events": [
+    {
+     "type": "accident",
+     "date": "2008-12-27",
+     "precision": "year"
+    },
+    {
+     "type": "separation",
+     "date": "2010-06-07",
+     "precision": "month"
+    },
+    {
+     "type": "child_birth",
+     "date": "2015-11-21",
+     "precision": "year"
+    },
+    {
+     "type": "relocation",
+     "date": "2016-09-02",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2018-07-28",
+     "precision": "month"
+    },
+    {
+     "type": "child_birth",
+     "date": "2024-08-07",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2024-12-04",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-78",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Çorum",
+   "birthDate": "1980-02-15",
+   "lat": 40.55,
+   "lon": 34.95,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1980-02-15T12:28:00.000Z",
+   "events": [
+    {
+     "type": "parent_death",
+     "date": "1997-02-02",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "1999-05-12",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2011-02-25",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2016-05-16",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2021-01-14",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2025-11-03",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2026-03-15",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-79",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Çanakkale",
+   "birthDate": "1977-01-04",
+   "lat": 40.15,
+   "lon": 26.41,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1977-01-04T13:39:00.000Z",
+   "events": [
+    {
+     "type": "relocation",
+     "date": "1997-02-19",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "1997-05-15",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2010-05-10",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2011-08-06",
+     "precision": "month"
+    },
+    {
+     "type": "education",
+     "date": "2012-03-30",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2015-08-02",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2024-04-21",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-80",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Bayburt",
+   "birthDate": "1994-07-02",
+   "lat": 40.26,
+   "lon": 40.23,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1994-07-02T02:59:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "2012-10-14",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2018-03-31",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2022-11-05",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2024-05-12",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2024-08-03",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2024-10-26",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2024-12-10",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-81",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "İzmir",
+   "birthDate": "1977-10-27",
+   "lat": 38.42,
+   "lon": 27.14,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1977-10-27T20:34:00.000Z",
+   "events": [
+    {
+     "type": "separation",
+     "date": "2002-07-14",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2003-09-04",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2008-04-08",
+     "precision": "year"
+    },
+    {
+     "type": "education",
+     "date": "2010-07-31",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2017-02-17",
+     "precision": "year"
+    },
+    {
+     "type": "relocation",
+     "date": "2019-07-26",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2020-06-08",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-82",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Antalya",
+   "birthDate": "1972-02-22",
+   "lat": 36.89,
+   "lon": 30.71,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1972-02-22T21:22:00.000Z",
+   "events": [
+    {
+     "type": "separation",
+     "date": "2000-07-06",
+     "precision": "year"
+    },
+    {
+     "type": "education",
+     "date": "2001-05-02",
+     "precision": "month"
+    },
+    {
+     "type": "career_down",
+     "date": "2009-05-31",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2009-11-19",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2010-01-25",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2020-11-27",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2022-01-28",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-83",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Şanlıurfa",
+   "birthDate": "1984-12-28",
+   "lat": 37.16,
+   "lon": 38.79,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1984-12-27T22:07:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "2005-02-26",
+     "precision": "month"
+    },
+    {
+     "type": "career_down",
+     "date": "2008-01-07",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2008-09-02",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2021-06-21",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2024-05-21",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2025-03-25",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2025-12-30",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-84",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Zonguldak",
+   "birthDate": "1985-07-23",
+   "lat": 41.45,
+   "lon": 31.79,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1985-07-23T02:40:00.000Z",
+   "events": [
+    {
+     "type": "career_down",
+     "date": "2008-11-18",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2015-09-10",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2020-02-22",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2021-02-18",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2022-09-16",
+     "precision": "year"
+    },
+    {
+     "type": "separation",
+     "date": "2022-09-24",
+     "precision": "month"
+    },
+    {
+     "type": "education",
+     "date": "2025-08-25",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-85",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Ağrı",
+   "birthDate": "1990-09-25",
+   "lat": 39.72,
+   "lon": 43.05,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1990-09-25T16:05:00.000Z",
+   "events": [
+    {
+     "type": "accident",
+     "date": "2007-08-10",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2008-04-17",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2011-03-27",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2015-11-19",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2015-12-02",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2017-01-16",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2024-02-17",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-86",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Bayburt",
+   "birthDate": "1994-07-16",
+   "lat": 40.26,
+   "lon": 40.23,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1994-07-16T00:14:00.000Z",
+   "events": [
+    {
+     "type": "legal",
+     "date": "2011-04-04",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2018-02-22",
+     "precision": "month"
+    },
+    {
+     "type": "education",
+     "date": "2018-10-11",
+     "precision": "year"
+    },
+    {
+     "type": "legal",
+     "date": "2021-01-21",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2024-05-08",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2024-11-02",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2024-12-18",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-87",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "İzmir",
+   "birthDate": "1988-06-11",
+   "lat": 38.42,
+   "lon": 27.14,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1988-06-11T07:35:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "2005-06-15",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2011-02-11",
+     "precision": "month"
+    },
+    {
+     "type": "child_birth",
+     "date": "2022-01-08",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "2022-10-23",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2023-12-01",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2025-07-15",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2026-02-03",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-88",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "İzmir",
+   "birthDate": "1999-04-25",
+   "lat": 38.42,
+   "lon": 27.14,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1999-04-25T18:04:00.000Z",
+   "events": [
+    {
+     "type": "accident",
+     "date": "2017-09-03",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2019-12-29",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2024-07-03",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "2024-08-08",
+     "precision": "year"
+    },
+    {
+     "type": "legal",
+     "date": "2025-03-22",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2026-02-26",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2026-04-14",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-89",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Konya",
+   "birthDate": "1973-10-22",
+   "lat": 37.87,
+   "lon": 32.48,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1973-10-22T06:25:00.000Z",
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1992-01-09",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "1995-08-25",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "1997-11-24",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2000-03-25",
+     "precision": "year"
+    },
+    {
+     "type": "marriage",
+     "date": "2007-12-10",
+     "precision": "month"
+    },
+    {
+     "type": "marriage",
+     "date": "2024-09-13",
+     "precision": "year"
+    },
+    {
+     "type": "child_birth",
+     "date": "2024-12-31",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-90",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Trabzon",
+   "birthDate": "1991-09-07",
+   "lat": 41,
+   "lon": 39.72,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1991-09-07T16:58:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "2011-02-18",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2012-06-29",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2014-03-21",
+     "precision": "year"
+    },
+    {
+     "type": "separation",
+     "date": "2018-02-06",
+     "precision": "month"
+    },
+    {
+     "type": "relocation",
+     "date": "2019-03-20",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2019-04-13",
+     "precision": "month"
+    },
+    {
+     "type": "career_down",
+     "date": "2022-02-23",
+     "precision": "year"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-91",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Isparta",
+   "birthDate": "1973-06-26",
+   "lat": 37.76,
+   "lon": 30.55,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1973-06-26T20:09:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "1991-08-04",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "1994-08-13",
+     "precision": "year"
+    },
+    {
+     "type": "child_birth",
+     "date": "2000-07-04",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2008-08-26",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2012-02-15",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2019-01-12",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2020-07-16",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-92",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Ankara",
+   "birthDate": "1984-09-02",
+   "lat": 39.93,
+   "lon": 32.86,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1984-09-02T01:12:00.000Z",
+   "events": [
+    {
+     "type": "legal",
+     "date": "2004-02-15",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2009-01-25",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2013-05-21",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2014-11-29",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2021-01-10",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2021-08-22",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2025-06-27",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-93",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Sakarya",
+   "birthDate": "1998-08-07",
+   "lat": 40.78,
+   "lon": 30.4,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1998-08-07T15:07:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "2015-03-24",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2016-05-28",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2018-09-14",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2021-01-20",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2021-09-08",
+     "precision": "year"
+    },
+    {
+     "type": "relocation",
+     "date": "2022-10-04",
+     "precision": "month"
+    },
+    {
+     "type": "career_down",
+     "date": "2023-10-24",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-94",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Rize",
+   "birthDate": "1996-04-07",
+   "lat": 41.02,
+   "lon": 40.52,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1996-04-07T09:26:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "2017-09-23",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2019-12-24",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2021-12-03",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2022-08-07",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2024-06-09",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2025-02-18",
+     "precision": "year"
+    },
+    {
+     "type": "accident",
+     "date": "2026-01-15",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-95",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Mardin",
+   "birthDate": "1973-03-27",
+   "lat": 37.31,
+   "lon": 40.74,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1973-03-27T05:11:00.000Z",
+   "events": [
+    {
+     "type": "legal",
+     "date": "1992-10-09",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "1993-04-24",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "1994-09-16",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2012-10-29",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2013-06-23",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2015-02-25",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2020-10-23",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-96",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Mardin",
+   "birthDate": "1996-11-08",
+   "lat": 37.31,
+   "lon": 40.74,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1996-11-08T06:39:00.000Z",
+   "events": [
+    {
+     "type": "accident",
+     "date": "2014-01-02",
+     "precision": "day"
+    },
+    {
+     "type": "career_down",
+     "date": "2015-08-15",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2017-06-08",
+     "precision": "day"
+    },
+    {
+     "type": "child_birth",
+     "date": "2021-03-22",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2023-06-18",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2023-07-25",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2023-12-27",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-97",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Eskişehir",
+   "birthDate": "1977-02-19",
+   "lat": 39.78,
+   "lon": 30.52,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1977-02-19T02:22:00.000Z",
+   "events": [
+    {
+     "type": "education",
+     "date": "1995-01-15",
+     "precision": "day"
+    },
+    {
+     "type": "separation",
+     "date": "2006-10-31",
+     "precision": "day"
+    },
+    {
+     "type": "relocation",
+     "date": "2009-07-17",
+     "precision": "month"
+    },
+    {
+     "type": "accident",
+     "date": "2011-10-21",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2012-02-11",
+     "precision": "month"
+    },
+    {
+     "type": "child_birth",
+     "date": "2020-08-19",
+     "precision": "day"
+    },
+    {
+     "type": "education",
+     "date": "2022-01-04",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-98",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Adana",
+   "birthDate": "1980-08-20",
+   "lat": 37,
+   "lon": 35.32,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1980-08-20T14:48:00.000Z",
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1999-10-23",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2002-11-24",
+     "precision": "month"
+    },
+    {
+     "type": "career_up",
+     "date": "2004-03-19",
+     "precision": "month"
+    },
+    {
+     "type": "separation",
+     "date": "2008-02-04",
+     "precision": "month"
+    },
+    {
+     "type": "parent_death",
+     "date": "2008-06-13",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2023-03-15",
+     "precision": "month"
+    },
+    {
+     "type": "legal",
+     "date": "2024-11-28",
+     "precision": "day"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-99",
+   "synthetic": "negative-control",
+   "split": "train",
+   "place": "Ağrı",
+   "birthDate": "1998-03-12",
+   "lat": 39.72,
+   "lon": 43.05,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1998-03-11T23:33:00.000Z",
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "2016-05-27",
+     "precision": "year"
+    },
+    {
+     "type": "legal",
+     "date": "2016-09-12",
+     "precision": "day"
+    },
+    {
+     "type": "parent_death",
+     "date": "2017-04-12",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2017-06-21",
+     "precision": "day"
+    },
+    {
+     "type": "marriage",
+     "date": "2018-10-26",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2020-05-04",
+     "precision": "month"
+    },
+    {
+     "type": "child_birth",
+     "date": "2023-02-12",
+     "precision": "month"
+    }
+   ]
+  },
+  {
+   "id": "negative-control-100",
+   "synthetic": "negative-control",
+   "split": "holdout",
+   "place": "Manisa",
+   "birthDate": "1991-09-17",
+   "lat": 38.61,
+   "lon": 27.43,
+   "tz": {
+    "kind": "iana",
+    "zone": "Europe/Istanbul"
+   },
+   "trueUtc": "1991-09-17T15:11:00.000Z",
+   "events": [
+    {
+     "type": "career_down",
+     "date": "2010-04-03",
+     "precision": "year"
+    },
+    {
+     "type": "legal",
+     "date": "2012-04-24",
+     "precision": "day"
+    },
+    {
+     "type": "legal",
+     "date": "2015-05-26",
+     "precision": "month"
+    },
+    {
+     "type": "child_birth",
+     "date": "2019-06-27",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2022-02-05",
+     "precision": "day"
+    },
+    {
+     "type": "career_up",
+     "date": "2023-02-28",
+     "precision": "day"
+    },
+    {
+     "type": "accident",
+     "date": "2024-06-13",
+     "precision": "day"
+    }
+   ]
   }
  ]
 }

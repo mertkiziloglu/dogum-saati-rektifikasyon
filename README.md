@@ -9,14 +9,16 @@ Benzer araçlardan farkı **dürüst olması**:
 - **Tek saat değil, dağılım:** Uygulama tek bir saat söylemez. Bir olasılık
   dağılımı, en olası 3 saati, güven aralıklarını ve gündüz/gece olasılığını
   gösterir.
-- **Rastgele tarihlerle sınama:** Her sonuç, aynı haritada **rastgele
-  tarihli** olaylarla 60 kez tekrarlanan hesapla karşılaştırılır ve
-  "destekleniyor / desteklenmiyor" diye etiketlenir.
+- **Rastgele tarihlerle sınama:** Her aday saatin puanı, aynı haritada
+  **rastgele tarihli** olaylarla 60 kez tekrarlanan hesaba göre
+  standartlaştırılır. Böylece "her olaya uyan" haritalar avantaj kazanmaz.
+  Tek kişilik "rastgeleden güçlü mü?" kontrolünün neredeyse hiç ayırt edici
+  olmadığı da kullanıcıya açıkça söylenir.
 - **Test modu:** Doğum saatini bilenler aracı kendileri sınayabilir. Vakalar
   JSON olarak indirilip ön kayıtlı bir teste eklenebilir.
 
-> **Bilimsel durum:** Doğum saati bilinen 63 kişiyle yapılan tek bilgisayarlı
-> rektifikasyon testi (Stellium, 2026) saati şanstan iyi bulamadı. Sadece
+> **Bilimsel durum:** Doğrulayabildiğimiz tek bilgisayarlı rektifikasyon testi
+> (Stellium, 2026; 63 kişi; hakemli değil) saati şanstan iyi bulamadı. Sadece
 > gündüz/gece ayrımı (~%70) şansın üzerinde çıktı. Astrolojinin genel
 > kontrollü testleri de (Carlson 1985, Dean & Kelly 2003) şans düzeyinde
 > kaldı. Ayrıntılar: [`docs/BILGI_TABANI.md`](docs/BILGI_TABANI.md).
@@ -40,7 +42,7 @@ yayınlanabilir; sunucu gerekmez.
 | [`docs/BILGI_TABANI.md`](docs/BILGI_TABANI.md) | Derin araştırmanın özeti: doğrulanmış bulgular, doğrulanmamış notlar, eksikler, kaynaklar |
 | [`docs/ALGORITMA.md`](docs/ALGORITMA.md) | Hesap çekirdeği, puanlama, sıfır normalizasyonu, destek testi, kalibrasyon |
 | [`docs/TEST_PLANI.md`](docs/TEST_PLANI.md) | Gerçek kişilerle yapılacak ön kayıtlı test planı (`prereg-v1` etiketiyle donduruldu) |
-| [`reports/`](reports) | Sentetik pozitif/negatif kontrol raporları |
+| [`reports/`](reports) | Sentetik kontrol raporları, sıcaklık kalibrasyonu, güç analizi |
 
 ## Kendi testinizi yapmak
 
@@ -50,7 +52,7 @@ yayınlanabilir; sunucu gerekmez.
 3. "Vakayı JSON olarak indir" ile kaydı alın. Kayıtları
    `data/real/v1.json` dosyasında `{"people": [ ... ]}` biçiminde toplayın.
    Bu klasör git'e girmez.
-4. En az 45 kişi olunca:
+4. En az 30 (tercihen 45) kişi olunca:
 
 ```bash
 node scripts/eval.mjs data/real/v1.json --split holdout
@@ -71,6 +73,8 @@ src/main.js, worker.js  arayüz (hesap Web Worker'da çalışır)
 scripts/eval.mjs        bilinen saatlerle kör değerlendirme
 scripts/make-fixtures.mjs        sentetik pozitif/negatif kontrol verisi
 scripts/calibrate-temperature.mjs  sıcaklık kalibrasyonu (sadece sentetik veri)
+scripts/power.mjs       birincil ölçütün güç analizi (sadece sentetik veri)
+scripts/stats.mjs       kesin Poisson-binom ve sıralama testleri
 ```
 
 ## Lisans

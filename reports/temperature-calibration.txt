@@ -1,0 +1,12 @@
+Pozitif kontrol çalıştırılıyor…
+
+   T   | pozitif: %50 kaps.  %80 kaps. (genişlik)
+  0.25 |    25%        40%  (günün %2'i)
+  0.35 |    35%        60%  (günün %5'i)
+  0.5  |    53%        84%  (günün %15'i)
+  0.7  |    73%        94%  (günün %29'i)
+  1    |    86%        98%  (günün %45'i)
+  1.5  |    91%        99%  (günün %58'i)
+  2    |    93%       100%  (günün %64'i)
+
+Kural gereği seçilen sıcaklık: T = 0.5

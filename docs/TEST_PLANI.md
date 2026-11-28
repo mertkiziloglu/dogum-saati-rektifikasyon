@@ -6,22 +6,24 @@ yöntemi değiştirip kendimizi kandırmamak.
 
 ## 1. Neyi test ediyoruz?
 
-**Hipotez (H1):** Uygulama, doğum saati belgeli kişilerde en olası saati gerçek
-saatin ±60 dakikası içinde şanstan daha sık bulur.
+**Hipotez (H1):** Doğum saati belgeli kişilerde uygulamanın olasılık
+dağılımı, gerçek saati aday saatler arasında şanstan daha üst sıralara koyar.
 
-**Sıfır hipotezi (H0):** İsabet oranı şans düzeyindedir. Mevcut kanıtlar
-(Stellium 2026, Carlson 1985, Dean & Kelly 2003) H0'ı destekliyor; bkz.
-`BILGI_TABANI.md`.
+**Sıfır hipotezi (H0):** Dağılım gerçek saat hakkında bilgi taşımaz; gerçek
+saatin sıralama yüzdeliği ortalamada 0,5'tir. Mevcut kanıtlar (Stellium 2026,
+Carlson 1985, Dean & Kelly 2003) H0'ı destekliyor; bkz. `BILGI_TABANI.md`.
 
 ## 2. Dondurulan her şey
 
 - `src/data/model.js`: tüm orb, ağırlık ve olay eşleştirmeleri;
-  T = 0,5; 60 rastgele tekrar; α = 0,05.
-- `src/engine/*.js`: hesap ve puanlama kodu.
+  T = 0,5; 60 rastgele tekrar.
+- `src/engine/astro.js`, `rectify.js`, `time.js`: hesap ve puanlama kodu.
+- `package-lock.json`: kütüphane sürümleri.
+- `scripts/eval.mjs`, `scripts/stats.mjs`: ölçütler ve istatistik testleri.
 - Bu dosyadaki ölçütler ve karar kuralları.
 
-Değerlendirme betiği bu dosyaların SHA-256 parmak izini her raporun başına
-yazar. Raporun parmak izi `prereg-v1` etiketindeki kodla eşleşmiyorsa, o rapor
+Değerlendirme betiği bu dosyaların SHA-256 parmak izini, Node sürümünü ve
+tzdata sürümünü her raporun başına yazar. Raporun parmak izi `prereg-v1` etiketindeki kodla eşleşmiyorsa, o rapor
 bu planın sonucu sayılmaz.
 
 **Kural:** Sonuçları gördükten sonra model değiştirilirse, bu yeni bir sürüm
@@ -88,61 +90,83 @@ hesaplar.
 
 ### Birincil ölçüt (tek karar ölçütü)
 
-- **±60 dakika isabeti.** En olası saatin gerçek saatin ±60 dk içinde olduğu
-  kişi sayısı.
-- Her kişinin şans olasılığı: aynı arama penceresinde rastgele bir saatin ±60 dk
-  içine düşme oranı (tüm gün için ≈ 120/1440).
-- **Test:** Poisson-binom dağılımı, normal yaklaşım, tek yönlü.
+- **Gerçek saatin sıralama yüzdeliği.** Gerçek saati içeren 4 dakikalık
+  hücrenin olasılığı, tüm aday hücreler arasında kaçıncı sırada (orta sıra
+  yöntemi; 1 = en üst, 0 = en alt).
+- H0 altında her kişinin değeri yaklaşık Uniform(0,1) dağılır: ortalama 0,5,
+  varyans 1/12. Sıfır normalizasyonu her aday saati kendi rastgele dağılımına
+  göre standartlaştırdığı için, gerçek doğum saatleri günün belli saatlerinde
+  yoğunlaşsa bile (ör. planlı sezaryenler) bu beklenti 0,5 kalır.
+- **Test:** Ortalama sıralama yüzdeliği için tek yönlü z-testi,
+  `z = (ortalama − 0,5) · √(12n)`.
 - **Karar:** p < 0,05 ise H0 reddedilir.
+
+**Neden bu ölçüt?** Gerçek veri görülmeden, sadece sentetik kontrollerle
+yapılan güç analizinde en hassas ölçüt buydu (§5). ±60 dk isabeti, kare ve
+karşıtlık simetrisi yüzünden çok daha az güçlü.
 
 ### İkincil ölçütler (sadece betimleyici, karar vermez)
 
 | Ölçüt | Karşılaştırma |
 |---|---|
+| ±60, ±30, ±15 dk isabeti | Kişi başı şans olasılığıyla kesin Poisson-binom testi |
 | Ortalama ve medyan mutlak hata (dk) | Rastgele tahminin beklenen hatası, "hep 12:00" tahmini |
-| ±15 ve ±30 dk isabeti | Aynı şans hesabı |
 | Yükselen burç isabeti | O gün o enlemde rastgele saatin aynı burcu verme oranı (1/12 değil) |
 | Gündüz/gece doğruluğu | Veri setindeki çoğunluk sınıfı |
-| Gerçek saatin sıralama yüzdeliği | 0,5 |
-| %50 ve %80 aralık kapsaması | %50 ve %80 |
-| "Destekleniyor" denen vaka oranı | ~%5 (sinyal yoksa) |
+| %50 ve %80 aralık kapsaması | %50 ve %80 (model koşullu) |
+| "Rastgeleden güçlü" denen vaka oranı | ~%5 (sinyal yoksa) |
 
-## 5. Örneklem büyüklüğü
+## 5. Örneklem büyüklüğü (güç analizi)
 
-±60 dk isabetinde şans oranı yaklaşık %8,3.
+`scripts/power.mjs`: 100'er sentetik vakanın sonuçlarından yeniden örnekleme
+(4.000 tekrar), α = 0,05, tek yönlü. Ham çıktılar `reports/power-*.txt`
+dosyalarında.
 
-| Gerçek isabet oranı | Gereken kişi sayısı (güç %80, α = 0,05, tek yönlü) |
-|---|---|
-| %20 (güçlü etki) | ≈ 45 |
-| %12 (zayıf etki) | ≈ 325 |
+| n | Set | Sıralama testi | ±60 dk kesin testi |
+|---|---|---|---|
+| 10 | Negatif (yanlış alarm) | %2,5 | %1,1 |
+| 10 | Seyreltilmiş (7 olayın 3'ü) | %89,5 | %4,7 |
+| 20 | Seyreltilmiş | %99,3 | %1,7 |
+| 30 | Seyreltilmiş | %100 | %2,5 |
+| 45 | Negatif (yanlış alarm) | %1,5 | %0,1 |
+| 45 | Seyreltilmiş | %100 | %2,6 |
+| 45 | Tam pozitif (7 olayın 7'si) | %100 | %90,7 |
 
-**Hedef: en az 45 kişi.** 45'ten az kişiyle yapılan test sonuçsuz sayılır;
-"etki yok" denmez, "yetersiz veri" denir.
+Gerçek hayattaki sinyal (varsa) sentetik seyreltilmiş setten çok daha zayıf
+olabilir. Bu yüzden:
+
+- **En az 30 kişi.** Daha azıyla yapılan test sonuçsuz sayılır; "etki yok"
+  denmez, "yetersiz veri" denir.
+- **Hedef 45 kişi.**
 
 ## 6. Sonucun nasıl yorumlanacağı
 
 - **p < 0,05:** Ayrıntılı rapor yayımlanır, kod ve veri toplama yöntemi
-  açıklanır. Bağımsız tekrar istenir; tek bir test kanıt sayılmaz.
-- **p ≥ 0,05 (45+ kişiyle):** Uygulama, saat bulmadaki başarısının şanstan
-  ayırt edilemediğini açıkça yazar ve "eğlence / kendini test etme aracı"
-  olarak sunulur.
+  açıklanır. Bağımsız tekrar istenir; tek bir test kanıt sayılmaz. Etki
+  büyüklüğü (ortalama sıralama yüzdeliği) de raporlanır: 0,52 gibi bir değer
+  istatistiksel olarak anlamlı olsa bile pratikte saat bulmaya yetmez.
+- **p ≥ 0,05 (30+ kişiyle):** Uygulama, gerçek saat hakkındaki bilgisinin
+  şanstan ayırt edilemediğini açıkça yazar ve "eğlence / kendini test etme
+  aracı" olarak sunulur.
 
 Her iki durumda da sonuç gizlenmez.
 
 ## 7. Sentetik kontroller (yapıldı; kanıt değil, yazılım kontrolü)
 
-`data/fixtures/` klasöründe, gerçek kişi içermeyen iki veri seti var:
+`data/fixtures/` klasöründe, gerçek kişi içermeyen üç veri seti var (100'er
+vaka). Sonuçlar 60 tekrarla, dondurulmuş modelle üretildi (`reports/`).
 
-- **Negatif kontrol (rastgele olaylar):** Motor şans düzeyinde kalmalı ve
-  vakaların ~%5'inden azına "destekleniyor" demeli.
-  - 100 vakada ±60 dk isabeti 8/100 (beklenen 8,0).
-  - Sıralama yüzdeliği 0,485.
-  - "Destekleniyor" oranı %3.
-- **Pozitif kontrol (olaylar, gerçek haritada transit ve solar arc temaslarına
-  denk gelen tarihlere yerleştirildi):** Motor sinyali yakalamalı.
-  - Sıralama yüzdeliği 0,91 (şans 0,5).
-  - ±15 dk isabeti 4/30 (beklenen 0,6).
-  - Kare ve karşıtlık simetrisi yüzünden en olası saat çoğu zaman 6 veya 12
-    saat ötede çıkıyor; bkz. `ALGORITMA.md` §8.
+| Set | Sıralama yüzdeliği | ±60 dk isabeti (beklenen) | %80 aralık kapsaması | "Rastgeleden güçlü" |
+|---|---|---|---|---|
+| Negatif kontrol: rastgele olaylar | 0,479 | 5/100 (8,0) | %16 | %6 |
+| Seyreltilmiş pozitif: 7 olayın 3'ü yerleştirilmiş | 0,750 | 8/100 (8,1) | %50 | %4 |
+| Tam pozitif: 7 olayın 7'si yerleştirilmiş | 0,922 | 25/100 (8,1) | %84 | %7 |
 
-Güncel çıktılar için `reports/` klasörüne bakın.
+- **Negatif kontrol:** Motor olmayan sinyali uydurmuyor.
+- **Pozitif kontroller:** Olaylar, gerçek haritada transit ve solar arc
+  temaslarına denk gelen tarihlere yerleştirildi. Motor sinyali sıralamada
+  güçlü biçimde yakalıyor. Ama en olası saat çoğu zaman 6 veya 12 saat ötede
+  çıkıyor (kare/karşıtlık simetrisi, bkz. `ALGORITMA.md` §8).
+- Bu kontroller sadece yazılımın sinyal olduğunda onu yakalayabildiğini
+  gösterir. **Gerçek hayatta böyle bir sinyal olup olmadığı hakkında hiçbir
+  şey söylemez.**

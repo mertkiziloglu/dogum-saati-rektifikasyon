@@ -299,19 +299,16 @@ function renderResults(run, trueMin = undefined) {
   const supported = result.supported;
   const evLabel = (t) => EVENT_TYPES[t]?.label || t;
 
-  const verdict = supported
-    ? `<div class="verdict ok">
-         <h2>Destekleniyor</h2>
-         <p>Olaylarınız bu haritada, aynı türde ama rastgele tarihli olaylardan daha güçlü bir iz bırakıyor.
-           Bu, saatin doğru bulunduğu anlamına gelmez: modelin kendisi bilimsel olarak doğrulanmış değil.</p>
-         <p class="pv">p = ${result.pValue.toFixed(3)} · ${result.replicates} rastgele tekrar</p>
-       </div>`
-    : `<div class="verdict no">
-         <h2>Desteklenmiyor</h2>
-         <p>Olaylarınız, aynı türde ama <b>rastgele tarihli</b> olaylarla elde edilenden ayırt edilebilir bir sonuç vermedi.
-           Aşağıdaki saatler bu yüzden <b>bilgi değeri taşımıyor</b>; bir rastgele tahminden daha iyi oldukları söylenemez.</p>
-         <p class="pv">p = ${result.pValue.toFixed(3)} · ${result.replicates} rastgele tekrar · eşik ${PARAMS.supportAlpha}</p>
-       </div>`;
+  const verdict = `<div class="verdict no">
+       <h2>Bu sonuç ne kadar güvenilir?</h2>
+       <p>Tek bir kişinin olay listesinden, saatin doğru bulunup bulunmadığı <b>anlaşılamaz</b>.
+         Aşağıdaki saatler, modelin kendi varsayımlarına göre en uygun olanlardır; modelin gerçek hayatta işe yaradığı kanıtlanmış değildir.</p>
+       <p>Rastgele tarih karşılaştırması bu kişi için: <b>${supported ? 'rastgeleden güçlü' : 'rastgeleden ayırt edilemedi'}</b>.
+         Ama bu kontrol tek kişide neredeyse hiç ayırt edici değil: sentetik testlerimizde, sinyal bilerek yerleştirildiğinde
+         vakaların yalnızca ~%7'sinde, hiç sinyal yokken de ~%6'sında “rastgeleden güçlü” dedi.</p>
+       <p>Aracın işe yarayıp yaramadığı ancak doğum saati belgeli <b>en az 30–45 kişiyle</b> yapılan bir testte anlaşılır (aşağıdaki Test modu).</p>
+       <p class="pv">p = ${result.pValue.toFixed(3)} · ${result.replicates} rastgele tekrar</p>
+     </div>`;
 
   const cands = result.peaks.map((p, i) => `
     <div class="cand">
@@ -337,7 +334,13 @@ function renderResults(run, trueMin = undefined) {
   const hasTruth = $('testMode').checked && $('trueTime').value;
 
   let truthBlock = '';
-  if (hasTruth && Number.isFinite(trueMin)) {
+  if (hasTruth && Number.isFinite(trueMin) && scoreAgainstTruth(input, result, trueMin).outsideWindow) {
+    truthBlock = `<div class="truth">
+      <h3>Test sonucu: gerçek saat ${fmtClock(trueMin)}</h3>
+      <p>Gerçek saat, seçtiğiniz arama aralığının <b>dışında</b> kalıyor, bu yüzden karşılaştırma yapılamadı.
+        Testi “Hiç bilmiyorum (tüm gün aranır)” seçeneğiyle tekrarlayın.</p>
+    </div>`;
+  } else if (hasTruth && Number.isFinite(trueMin)) {
     const s = scoreAgainstTruth(input, result, trueMin);
     truthBlock = `<div class="truth">
       <h3>Test sonucu: gerçek saat ${fmtClock(trueMin)}</h3>
@@ -352,7 +355,7 @@ function renderResults(run, trueMin = undefined) {
           gündüz/gece ${s.sectHit ? '<b>doğru</b>' : 'yanlış'}</li>
         <li>%80 aralık gerçek saati ${s.in80 ? 'içeriyor' : 'içermiyor'}</li>
       </ul>
-      <p class="hint">Tek bir kişi hiçbir şey kanıtlamaz. Aracı gerçekten sınamak için en az 45 kişilik bir test gerekir
+      <p class="hint">Tek bir kişi hiçbir şey kanıtlamaz. Aracı gerçekten sınamak için en az 30, tercihen 45 kişilik bir test gerekir
         (bkz. <code>docs/TEST_PLANI.md</code>). Bu vakayı test veri setine eklemek için indirin.</p>
       <button type="button" class="btn ghost" id="downloadCase">Vakayı JSON olarak indir</button>
     </div>`;
@@ -375,7 +378,7 @@ function renderResults(run, trueMin = undefined) {
         <span>Kullanılan UTC farkı: ${esc(tzText)}</span>
       </div>
     </section>
-    <section class="card ${supported ? '' : 'dimmed'}">
+    <section class="card">
       <h2>En olası 3 saat</h2>
       <div class="cands">${cands}</div>
       <div class="stats">
@@ -383,7 +386,7 @@ function renderResults(run, trueMin = undefined) {
         <div class="stat"><div class="k">%50 aralık</div><div class="v" style="font-size:14px">${segText(result.hpd50)}</div></div>
         <div class="stat"><div class="k">%80 aralık</div><div class="v" style="font-size:14px">${segText(result.hpd80)}</div></div>
       </div>
-      <p class="hint" style="margin-top:12px">Aralıklar “model doğruysa” geçerlidir. Sonuç desteklenmiyorsa bir anlam taşımazlar.
+      <p class="hint" style="margin-top:12px">Aralıklar “model doğruysa” geçerlidir: sentetik testte model doğru kabul edildiğinde %80'lik aralık gerçek saati %84 oranında içerdi. Model yanlışsa bir anlam taşımazlar.
         Kare ve karşıtlık açıları yüzünden aynı olaylar 6 veya 12 saat ötedeki saatlere de puan verebilir; bu yüzden birden fazla tepe görmek normaldir.</p>
     </section>
     <section class="card">

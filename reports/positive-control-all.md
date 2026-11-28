@@ -1,22 +1,23 @@
 # Değerlendirme raporu
 
-- Veri: `positive-control.json` (bölüm: all, n=30)
-- Model: v1, parmak izi `ed5e388c38c46d96`, sıfır tekrar sayısı: 60
-- Tarih: 2026-11-28T00:41:18.855Z
+- Veri: `positive-control.json` (bölüm: all, n=100)
+- Model: v1, parmak izi `1437ffb9419269fb`, sıfır tekrar sayısı: 60
+- Ortam: Node 24.22.0, ICU tzdata 2026c
+- Tarih: 2026-11-28T00:56:58.374Z
 - Not: SENTETİK veri — sadece yazılım kontrolü içindir, astroloji hakkında kanıt DEĞİLDİR. Gerçek kişi içermez.
 
 | Ölçüt | Uygulama | Şans / basit tahmin |
 |---|---|---|
-| Ortalama mutlak hata (en olası saat) | 536 dk | rastgele: 500 dk · hep 12:00: 393 dk |
-| Medyan mutlak hata | 487 dk | — |
-| ±15 dk içinde | 4/30 | beklenen 0.6 (tek yönlü p=0.000) |
-| ±30 dk içinde | 4/30 | beklenen 1.2 (p=0.016) |
-| **±60 dk içinde (birincil ölçüt)** | **6/30** | **beklenen 2.3 (p=0.0152)** |
-| Yükselen burç doğru | 6/30 | beklenen 2.9 (enleme göre) (p=0.052) |
-| Gündüz/gece doğru | 46.7% | çoğunluk sınıfı: 50.0% |
-| Gerçek saatin ±60 dk'sındaki olasılık | 0.152 | 0.078 |
-| Gerçek saatin sıralama yüzdeliği | 0.913 | 0.500 |
-| %50 aralığın kapsaması | 56.7% | hedef %50 |
-| %80 aralığın kapsaması | 83.3% | hedef %80 |
-| "Destekleniyor" denen vaka oranı | 10.0% | sinyal yoksa ~%5 |
+| **Gerçek saatin sıralama yüzdeliği (birincil ölçüt)** | **0.922** | **0.500 (tek yönlü p=<0.0001)** |
+| ±60 dk içinde (ikincil) | 25/100 | beklenen 8.1 (kesin tek yönlü p=<0.0001) |
+| ±30 dk içinde | 22/100 | beklenen 4.1 (p=<0.0001) |
+| ±15 dk içinde | 22/100 | beklenen 2.1 (p=<0.0001) |
+| Ortalama mutlak hata (en olası saat) | 425 dk | rastgele: 484 dk · hep 12:00: 368 dk |
+| Medyan mutlak hata | 375 dk | — |
+| Yükselen burç doğru | 25/100 | beklenen 9.3, enleme göre (p=<0.0001) |
+| Gündüz/gece doğru | 61.0% | çoğunluk sınıfı: 50.0% |
+| Gerçek saatin ±60 dk'sındaki olasılık | 0.151 | 0.081 |
+| %50 aralığın kapsaması | 53.0% | hedef %50 (model koşullu) |
+| %80 aralığın kapsaması | 84.0% | hedef %80 (model koşullu) |
+| "Destekleniyor" denen vaka oranı | 7.0% | sinyal yoksa ≤%5 |
 

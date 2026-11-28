@@ -1,0 +1,9 @@
+Negatif kontrol (sinyal yok) → yanlış alarm oranı        2.5%             1.1%                6.0%
+Seyreltilmiş pozitif (7 olayın 3'ü yerleştirilmiş)      89.5%             4.7%                4.0%
+Pozitif kontrol (7 olayın 7'si yerleştirilmiş)         100.0%            48.4%                7.0%
+Negatif kontrol (sinyal yok) → yanlış alarm oranı        2.7%             0.4%                6.0%
+Seyreltilmiş pozitif (7 olayın 3'ü yerleştirilmiş)      99.3%             1.7%                4.0%
+Pozitif kontrol (7 olayın 7'si yerleştirilmiş)         100.0%            57.7%                7.0%
+Negatif kontrol (sinyal yok) → yanlış alarm oranı        2.2%             0.3%                6.0%
+Seyreltilmiş pozitif (7 olayın 3'ü yerleştirilmiş)     100.0%             2.5%                4.0%
+Pozitif kontrol (7 olayın 7'si yerleştirilmiş)         100.0%            80.3%                7.0%

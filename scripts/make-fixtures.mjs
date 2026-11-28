@@ -11,7 +11,7 @@
 //                         exists by construction. It says nothing about
 //                         whether real lives contain such a signal.
 //
-// Usage: node scripts/make-fixtures.mjs [count=30]
+// Usage: node scripts/make-fixtures.mjs [count=100]
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { CITIES } from '../src/data/cities.js';
@@ -20,7 +20,7 @@ import { mulberry32 } from '../src/engine/rectify.js';
 import { localToUtc } from '../src/engine/time.js';
 import { angles, bodyLongitude, allLongitudes, angDist, OUTER, PLANETS } from '../src/engine/astro.js';
 
-const N = Number(process.argv[2] || 30);
+const N = Number(process.argv[2] || 100);
 const TYPES = Object.keys(EVENT_TYPES);
 const YEAR_MS = 365.2422 * 86400000;
 const pad = (n) => String(n).padStart(2, '0');
@@ -67,8 +67,8 @@ function negative(rng, i) {
   return p;
 }
 
-function positive(rng, i) {
-  const p = basePerson(rng, i, 'positive-control');
+function positive(rng, i, planted = 7, kind = 'positive-control') {
+  const p = basePerson(rng, i, kind);
   const [lo, hi] = lifeRange(p);
   const birthUtc = new Date(p.trueUtc);
   const ang = angles(birthUtc, p.lat, p.lon);
@@ -79,7 +79,7 @@ function positive(rng, i) {
     return d < orb || Math.abs(180 - d) < orb || Math.abs(90 - d) < orb;
   };
   let tries = 0;
-  while (p.events.length < 7 && tries < 5000) {
+  while (p.events.length < planted && tries < 5000) {
     tries++;
     const date = new Date(lo + rng() * (hi - lo));
     // Transit of an outer planet to the TRUE ASC or MC (tight orb)?
@@ -98,6 +98,10 @@ function positive(rng, i) {
     if (p.events.some((e) => Math.abs(Date.parse(e.date) - Date.parse(ds)) < 120 * 86400000)) continue;
     p.events.push({ type: pick(rng, TYPES), date: ds, precision: 'day' });
   }
+  // Fill up to 7 events with random (unplanted) dates.
+  while (p.events.length < 7) {
+    p.events.push({ type: pick(rng, TYPES), date: iso(new Date(lo + rng() * (hi - lo))), precision: 'day' });
+  }
   p.events.sort((a, b) => a.date.localeCompare(b.date));
   return p;
 }
@@ -108,8 +112,11 @@ const note =
   'Gerçek kişi içermez.';
 const rngN = mulberry32(20261128);
 const rngP = mulberry32(19851121);
+const rngD = mulberry32(20030619);
 const neg = Array.from({ length: N }, (_, i) => negative(rngN, i));
 const pos = Array.from({ length: N }, (_, i) => positive(rngP, i));
+const dil = Array.from({ length: N }, (_, i) => positive(rngD, i, 3, 'positive-diluted'));
 writeFileSync('data/fixtures/negative-control.json', JSON.stringify({ note, people: neg }, null, 1));
 writeFileSync('data/fixtures/positive-control.json', JSON.stringify({ note, people: pos }, null, 1));
-console.log(`negative: ${neg.length}, positive: ${pos.length} (events/person: ${pos.map((p) => p.events.length).join(',')})`);
+writeFileSync('data/fixtures/positive-diluted.json', JSON.stringify({ note, people: dil }, null, 1));
+console.log(`negative: ${neg.length}, positive: ${pos.length}, diluted (3/7 planted): ${dil.length}`);

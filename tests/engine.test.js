@@ -68,6 +68,21 @@ describe('rectify', () => {
     expect(again.pValue).toBe(res.pValue);
   });
 
+  it('accepts a true time with seconds (fractional minutes)', () => {
+    const s = scoreAgainstTruth(input, res, 600.5);
+    expect(s.outsideWindow).toBe(false);
+    expect(s.rankPct).toBeGreaterThan(0);
+    expect(s.rankPct).toBeLessThan(1);
+  });
+
+  it('flags a true time outside a narrowed window and keeps baselines non-negative', () => {
+    const narrow = { ...input, window: { startMin: 600, endMin: 720 } };
+    const r = rectify(narrow, { nullReplicates: 6 });
+    const s = scoreAgainstTruth(narrow, r, 900);
+    expect(s.outsideWindow).toBe(true);
+    expect(s.baseline.chance60).toBeGreaterThanOrEqual(0);
+  });
+
   it('computes chance baselines on the same window and metric', () => {
     const s = scoreAgainstTruth(input, res, 720);
     expect(s.baseline.chance60).toBeCloseTo(120 / 1440, 9);

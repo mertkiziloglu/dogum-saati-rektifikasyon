@@ -27,8 +27,9 @@ export function offsetMinutes(dateStr, minutesOfDay, tz, lonEast) {
   if (tz.kind === 'offset') return tz.minutes;
   if (tz.kind === 'lmt') return lonEast * 4;
   const { year, month, day } = parseDate(dateStr);
+  const whole = Math.floor(minutesOfDay); // luxon rejects fractional minutes
   const dt = DateTime.fromObject(
-    { year, month, day, hour: Math.floor(minutesOfDay / 60), minute: minutesOfDay % 60 },
+    { year, month, day, hour: Math.floor(whole / 60), minute: whole % 60 },
     { zone: tz.zone },
   );
   if (!dt.isValid) throw new Error(`Geçersiz saat dilimi: ${tz.zone}`);

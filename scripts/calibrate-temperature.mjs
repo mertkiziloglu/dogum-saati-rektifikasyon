@@ -51,19 +51,16 @@ function coverage(cases, T, level) {
   return { cov: hit / cases.length, width: width / cases.length };
 }
 
-console.log('Pozitif ve negatif kontrol çalıştırılıyor…');
+console.log('Pozitif kontrol çalıştırılıyor…');
 const pos = runSet('data/fixtures/positive-control.json');
-const neg = runSet('data/fixtures/negative-control.json');
 
-console.log('\n   T   | pozitif: %50 kaps.  %80 kaps. (genişlik) | negatif: %80 aralık genişliği');
+console.log('\n   T   | pozitif: %50 kaps.  %80 kaps. (genişlik)');
 let best = null;
 for (const T of TEMPS) {
   const p50 = coverage(pos, T, 0.5);
   const p80 = coverage(pos, T, 0.8);
-  const n80 = coverage(neg, T, 0.8);
   console.log(
-    `  ${String(T).padEnd(4)} |   ${(100 * p50.cov).toFixed(0).padStart(3)}%       ${(100 * p80.cov).toFixed(0).padStart(3)}%  (günün %${(100 * p80.width).toFixed(0)}'i)` +
-    `   |   günün %${(100 * n80.width).toFixed(0)}'i`,
+    `  ${String(T).padEnd(4)} |   ${(100 * p50.cov).toFixed(0).padStart(3)}%       ${(100 * p80.cov).toFixed(0).padStart(3)}%  (günün %${(100 * p80.width).toFixed(0)}'i)`,
   );
   const gap = Math.abs(p80.cov - 0.8);
   if (best === null || gap < best.gap - 1e-9 || Math.abs(gap - best.gap) < 1e-9) best = { T, gap };

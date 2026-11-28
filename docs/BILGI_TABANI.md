@@ -6,9 +6,7 @@ oylamayla doğrulandı; 24'ü doğrulandı, 1'i çürütüldü).
 
 Arama İngilizce, Türkçe, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce,
 Rusça ve Hintçe/Sanskritçe terimlerle yapıldı. **Dürüst not:** İngilizce dışındaki
-aramalardan doğrulama aşamasını geçen hiçbir iddia çıkmadı. Türkçe kaynakların
-neredeyse tamamı hizmet satan astrologların tanıtım yazılarıydı; ölçülebilir bir
-yöntem ya da test sonucu içermiyordu.
+aramalardan doğrulama aşamasını geçen hiçbir iddia çıkmadı.
 
 Belge üç katmandan oluşur:
 
@@ -44,9 +42,8 @@ güven aralıkları ve gündüz/gece olasılığı göstermeli.
 
 ### 1.2 Astrolojinin genel kontrollü testleri
 
-- **Carlson (1985), Nature 318:419–425 — güven: yüksek.** Çift kör deney. Deney
-  tasarımını astrologların kendi derneği (NCGR) önceden adil buldu. Astrologlara
-  bir doğum haritası ve üç kişilik profili verildi (şans = 1/3). 116 denemenin
+- **Carlson (1985), Nature 318:419–425 — güven: yüksek.** Çift kör deney.
+  Astrologlara bir doğum haritası ve üç kişilik profili verildi (şans = 1/3). 116 denemenin
   40'ında doğruyu birinci seçtiler (0,34). Astrologların önceden öngördüğü
   0,50'nin 3,3 standart sapma altında. Bu test rektifikasyonu değil,
   harita–kişilik eşleştirmesini ölçtü.
@@ -178,6 +175,10 @@ birincil kaynakla karşılaştırılmalı.
   Reagan için 15 saate yayılan 30'dan fazla rektifiye saat var. Rastgele veri de
   tepe üretti. Bu, "rastgele veri / permütasyon" sıfır hipotezinin şart olduğunu
   gösteriyor. [astrology-and-science.com](https://astrology-and-science.com/D-rese2.htm)
+- **Carlson (1985) deney tasarımı:** Astrologlar NCGR üzerinden aday gösterildi
+  ve tasarımı önceden adil kabul etti (arama özetinden; birincil metinde kontrol
+  edilmedi). Eleştirmenler, deneklerin kendi kişilik profillerini de seçemediğini
+  hatırlatıyor.
 - **Narlikar ve ark. (2009, Current Science):** Vedik astrologlarla kör test
   (200 çocuk: akademik olarak parlak / özel eğitim). Astrologlar şans düzeyinde
   veya altında. Tam skorlar kontrol edilmedi.
