@@ -106,18 +106,23 @@ Ham toplam puan yanlıdır. Bazı haritalarda gezegenler açılara yakındır ve
 olaylar girilirse girilsin yüksek puan alır. Terpstra'nın testlerinde "rastgele
 veri de tepe üretti" bulgusu bunun sonucu. Bu yüzden:
 
-1. Aynı harita 60 kez yeniden puanlanır. Her seferinde olayların türü ve
+1. Aynı harita 200 kez yeniden puanlanır. Her seferinde olayların türü ve
    kesinliği aynı kalır, sadece **tarihleri rastgele** seçilir. Rastgele
    tarihler kişinin gerçek olaylarının kapsadığı dönemden (±1 yıl, 1 yaşından
    önce değil) seçilir; solar arc ve profeksiyon yaşa bağlı olduğu için
    rastgele olaylar benzer yaşlarda kalır.
-2. Her aday saat için bu 60 çalıştırmanın ortalaması (μ) ve standart sapması (σ)
+2. Her aday saat için bu 200 çalıştırmanın ortalaması (μ) ve standart sapması (σ)
    bulunur.
 3. Gerçek olayların z-skoru hesaplanır: `z = (gerçek − μ) / σ`.
 4. Olasılık dağılımı: `p(t) ∝ exp(z(t) / T)`, T = 0,5.
 
 Rastgele tarihler seed'li bir üreteçle seçilir, yani aynı girdi her zaman aynı
-sonucu verir.
+sonucu verir. Seed ve çekiliş sırası olayların girildiği sıraya değil, sabit bir
+sıraya (tarih, tür, kesinlik) göre belirlenir: aynı olaylar hangi sırayla
+yazılırsa yazılsın sonuç aynıdır. (v2'nin ilk sürümünde sıra seed'i değiştiriyordu
+ve tekrar sayısı 60'tı. Bu yüzden ikinci, üçüncü aday ve "rastgeleye göre" değeri
+sırf olay sırasıyla oynuyordu. Tekrar sayısı bu gürültüyü azaltmak için 200'e
+çıkarıldı.)
 
 ## 6. Destek testi
 

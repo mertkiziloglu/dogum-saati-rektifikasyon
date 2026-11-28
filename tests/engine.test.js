@@ -68,6 +68,16 @@ describe('rectify', () => {
     expect(again.pValue).toBe(res.pValue);
   });
 
+  it('gives the same result whatever order the events are entered in', () => {
+    const reversed = { ...input, events: [...input.events].reverse() };
+    const r = rectify(reversed, { nullReplicates: 12 });
+    expect(r.pValue).toBe(res.pValue);
+    expect(r.peaks.map((p) => p.min)).toEqual(res.peaks.map((p) => p.min));
+    r.grid.forEach((c, i) => expect(c.p).toBeCloseTo(res.grid[i].p, 9));
+    // Per-event contributions stay in the order the user typed them.
+    expect(r.perEvent.map((e) => e.date)).toEqual(reversed.events.map((e) => e.date));
+  });
+
   it('accepts a true time with seconds (fractional minutes)', () => {
     const s = scoreAgainstTruth(input, res, 600.5);
     expect(s.outsideWindow).toBe(false);

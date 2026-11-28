@@ -1,7 +1,7 @@
 // Blind evaluation against known birth times.
 //
 // Usage:
-//   node scripts/eval.mjs <dataset.json> [--split holdout|train|all] [--replicates 60] [--limit N]
+//   node scripts/eval.mjs <dataset.json> [--split holdout|train|all] [--replicates 200] [--limit N]
 //
 // Dataset format: see docs/TEST_PLANI.md. The engine never sees trueUtc;
 // it only receives birth date, place, tz spec and events. The true time is
@@ -14,13 +14,13 @@ import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 import { rectify, scoreAgainstTruth } from '../src/engine/rectify.js';
 import { utcToLocal, fmtClock } from '../src/engine/time.js';
-import { MODEL_VERSION } from '../src/data/model.js';
+import { MODEL_VERSION, PARAMS } from '../src/data/model.js';
 import { rankTest, poissonBinomialTail } from './stats.mjs';
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith('--') && !/^\d+$/.test(a) && !['holdout', 'train', 'all'].includes(a));
 if (!file) {
-  console.error('Kullanım: node scripts/eval.mjs <veri.json> [--split holdout|train|all] [--replicates 60] [--limit N]');
+  console.error('Kullanım: node scripts/eval.mjs <veri.json> [--split holdout|train|all] [--replicates 200] [--limit N]');
   process.exit(1);
 }
 const opt = (name, def) => {
@@ -28,7 +28,7 @@ const opt = (name, def) => {
   return i >= 0 ? args[i + 1] : def;
 };
 const split = opt('split', 'all');
-const replicates = Number(opt('replicates', 60));
+const replicates = Number(opt('replicates', PARAMS.nullReplicates));
 const limit = Number(opt('limit', Infinity));
 
 // Fingerprint of everything the pre-registration freezes (docs/TEST_PLANI.md §2).

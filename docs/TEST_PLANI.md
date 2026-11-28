@@ -197,6 +197,18 @@ Bu ek, v1 ön kaydından sonra ama **hiçbir gerçek veri görülmeden** yazıld
   | Seyreltilmiş pozitif | 0,750 | 0,727 | 10/100 | %43 |
   | Tam pozitif | 0,922 | 0,906 | 25/100 | %80 |
 
+  **v2.1 (aynı model; olay sırasından bağımsız seed, 200 tekrar):** Önceki sürümde
+  rastgele karşılaştırma tarihleri olayların girildiği sıraya bağlıydı. Aynı olaylar
+  farklı sırayla girilince ikinci/üçüncü aday ve "rastgeleye göre" değeri değişiyordu.
+  Seed artık sabit bir sıradan üretiliyor ve tekrar sayısı 60'tan 200'e çıktı.
+  `reports/v2/` bu ayarla yeniden üretildi:
+
+  | Set | v2 (60 tekrar) sıralama · ±60 dk · %80 | v2.1 (200 tekrar) sıralama · ±60 dk · %80 |
+  |---|---|---|
+  | Negatif | 0,509 · 9/100 · %19 | 0,504 · 9/100 · %22 |
+  | Seyreltilmiş pozitif | 0,727 · 10/100 · %43 | 0,730 · 12/100 · %47 |
+  | Tam pozitif | 0,906 · 25/100 · %80 | 0,906 · 31/100 · %81 |
+
   Negatif kontrol hâlâ şans düzeyinde: yeni terimler olmayan bir sinyal uydurmuyor.
   Pozitif kontrollerde hafif düşüş bekleniyordu, çünkü sentetik sinyal sadece v1
   tekniklerine (ASC/MC'ye transit ve solar arc) yerleştirilmişti. Yeni noktalar bu

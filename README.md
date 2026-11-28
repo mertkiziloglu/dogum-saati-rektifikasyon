@@ -12,7 +12,7 @@ Benzer araçlardan farkı **dürüst olması**:
   dağılımı, en olası 3 saati, güven aralıklarını ve gündüz/gece olasılığını
   gösterir.
 - **Rastgele tarihlerle sınama:** Her aday saatin puanı, aynı haritada
-  **rastgele tarihli** olaylarla 60 kez tekrarlanan hesaba göre
+  **rastgele tarihli** olaylarla 200 kez tekrarlanan hesaba göre
   standartlaştırılır. Böylece "her olaya uyan" haritalar avantaj kazanmaz.
   Tek kişilik "rastgeleden güçlü mü?" kontrolünün neredeyse hiç ayırt edici
   olmadığı da kullanıcıya açıkça söylenir.

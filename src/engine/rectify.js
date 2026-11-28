@@ -389,7 +389,22 @@ export function rectify(input, opts = {}) {
   progress(1 / (K + 1));
 
   // Null reruns: same chart, same event types/precisions, random dates.
-  const seed = input.seed ?? hashString(JSON.stringify([input.birthDate, input.lat, input.lon, input.events]));
+  // The seed and the order in which random dates are drawn both follow a
+  // canonical event order (date, type, precision), so the same events give
+  // the same result whatever order they were typed in.
+  const canon = input.events
+    .map((e, i) => i)
+    .sort((a, b) => {
+      const x = input.events[a];
+      const y = input.events[b];
+      return x.date.localeCompare(y.date) || x.type.localeCompare(y.type)
+        || x.precision.localeCompare(y.precision) || a - b;
+    });
+  const canonEvents = canon.map((i) => {
+    const { type, date, precision } = input.events[i];
+    return { type, date, precision };
+  });
+  const seed = input.seed ?? hashString(JSON.stringify([input.birthDate, input.lat, input.lon, canonEvents]));
   const rng = mulberry32(seed);
   // Random dates are drawn from the span of the person's real events (±1
   // year, never before age 1), so null events live at comparable ages:
@@ -400,7 +415,8 @@ export function rectify(input, opts = {}) {
   const nulls = [];
   const nullPrepared = [];
   for (let k = 0; k < K; k++) {
-    const evs = input.events.map((e) => randomEvent(e, rng, loMs, hiMs));
+    const evs = new Array(input.events.length);
+    for (const i of canon) evs[i] = randomEvent(input.events[i], rng, loMs, hiMs);
     const prep = evs.map((e) => prepareEvent(e, birthRefMs, natalSunRef));
     nullPrepared.push(prep);
     nulls.push(totals(cands, prep, input.lat, birthRefMs));

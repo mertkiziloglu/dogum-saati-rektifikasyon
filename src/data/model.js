@@ -127,7 +127,7 @@ export const PARAMS = {
   // of cases at T = 0.5). Intervals are model-conditional: meaningful only
   // if the support test says the signal beats random dates.
   temperature: 0.5,
-  nullReplicates: 60,       // random-date reruns per case
+  nullReplicates: 200,      // random-date reruns per case (60 until v2.1: too noisy)
   supportAlpha: 0.05,       // 'supported' if null p-value < alpha
   peakSeparationMin: 40,    // distinct candidate peaks at least this far apart
 };
