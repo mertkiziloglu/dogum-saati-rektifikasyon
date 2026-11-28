@@ -9,21 +9,27 @@
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <header class="hero">
-    <div class="wrap">
-      <span class="eyebrow">Ücretsiz · Verileriniz cihazınızdan çıkmaz</span>
-      <h1>Doğum saatini<br /><span class="grad">olaylardan bul</span></h1>
-      <p class="lede">Doğum günün ve hayatındaki önemli olaylar yeterli. Sana en olası 3 saati gösterelim.</p>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="yearBig" class="year-big" aria-hidden="true"></div>
+
+  <div class="panel">
+    <header class="hero">
+      <span class="eyebrow">Ücretsiz · Verilerin cihazından çıkmaz</span>
+      <h1>Doğum saatini <span class="grad">yıldızlardan</span> bul</h1>
       <details class="disclaimer">
         <summary>Eğlence amaçlıdır; yöntemin işe yaradığı bilimsel olarak gösterilmemiştir.</summary>
         <p>Bulabildiğimiz tek bilgisayarlı test (63 kişi) saati şanstan iyi bulamadı. Astrolojinin kontrollü
           testleri de (ör. Carlson, <i>Nature</i> 1985) şans düzeyinde kaldı. Bu yüzden araç her hesabı
           rastgele tarihlerle de tekrarlayıp kıyaslar.</p>
       </details>
-    </div>
-  </header>
+    </header>
 
-  <main class="wrap">
+    <div class="oracle" id="oracle" aria-live="polite">
+      <div class="oracle-avatar" aria-hidden="true">✶</div>
+      <div class="oracle-msgs" id="oracleMsgs"></div>
+    </div>
+
+    <main>
     <form id="form" novalidate>
       <section class="card">
         <h2><span class="step">1</span> Ne zaman, nerede doğdun?</h2>
@@ -122,10 +128,10 @@
     </form>
 
     <section id="results" class="results" hidden aria-live="polite"></section>
-  </main>
+    </main>
 
   <footer class="site-footer">
-    <div class="wrap">
+    <div>
       <p>Her 4 dakika bir aday saat sayılır; transitler, solar arc, progresyonlar ve profeksiyonlar olaylarınla
         karşılaştırılır, sonra aynı hesap rastgele tarihlerle 60 kez tekrarlanır.
         <a href="https://stellium.readthedocs.io/en/stable/development/specs/rectification/RECTIFICATION_REPORT.html" target="_blank" rel="noopener">Stellium testi</a> ·
@@ -133,6 +139,7 @@
         <a href="https://astrology-and-science.com/D-psia1.htm" target="_blank" rel="noopener">Dean &amp; Kelly 2003</a></p>
     </div>
   </footer>
+  </div>
 
   <template id="eventRow">
     <div class="event">

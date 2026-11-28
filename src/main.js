@@ -4,9 +4,113 @@ import { validateInput, scoreAgainstTruth } from './engine/rectify.js';
 import { zoneFor, offsetMinutes, fmtOffset, fmtClock, isTzUncertain, localToUtc } from './engine/time.js';
 import { formatLon, SIGNS_TR, signIndex } from './engine/astro.js';
 import { classifyEvent } from './classify.js';
+import { createScene } from './scene.js';
+import { birthReading, cityReading, eventReading, resultReading } from './astrologer.js';
+import { allLongitudes } from './engine/astro.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'rektifikasyon:v1';
+
+// ---------- sky + astrologer ----------
+
+const yearEl = $('yearBig');
+const scene = createScene($('sky'), {
+  onYear: (y, done) => {
+    yearEl.textContent = y ?? '';
+    yearEl.classList.toggle('settled', !!done);
+  },
+});
+function placeYear() {
+  const { cx, cy, R } = scene.layout();
+  yearEl.style.left = `${cx}px`;
+  yearEl.style.top = `${cy + R * 2.15}px`;
+}
+placeYear();
+window.addEventListener('resize', placeYear);
+
+const typingQueue = [];
+let typing = false;
+function say(lines, { instant = false } = {}) {
+  for (const l of [].concat(lines)) typingQueue.push({ text: l, instant });
+  if (!typing) nextLine();
+}
+function nextLine() {
+  const item = typingQueue.shift();
+  if (!item) { typing = false; return; }
+  typing = true;
+  const box = $('oracleMsgs');
+  const p = document.createElement('p');
+  box.append(p);
+  while (box.children.length > 4) box.firstElementChild.remove();
+  [...box.children].forEach((c, i, arr) => c.classList.toggle('old', i < arr.length - 1));
+  const fast = item.instant || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fast) { p.textContent = item.text; setTimeout(nextLine, 50); return; }
+  let i = 0;
+  const step = () => {
+    i += Math.max(1, Math.round(item.text.length / 60));
+    p.textContent = item.text.slice(0, i);
+    if (i < item.text.length) setTimeout(step, 18);
+    else setTimeout(nextLine, 350);
+  };
+  step();
+}
+
+let natal = null;
+let spokenBirth = '';
+let spokenCity = '';
+const eventCache = new Map();
+const spokenEvents = new Set();
+
+function syncScene({ speak = true } = {}) {
+  const date = $('birthDate').value;
+  const y = Number(date.slice(0, 4));
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date) && y >= 1800 && y <= 2100) {
+    if (date !== spokenBirth) {
+      const r = birthReading(date);
+      natal = r.planets;
+      scene.setBirth(y, r.planets);
+      if (speak) say(r.lines);
+      spokenBirth = date;
+      eventCache.clear();
+    }
+  } else if (spokenBirth) {
+    spokenBirth = '';
+    natal = null;
+    scene.clearBirth();
+  }
+
+  const p = place();
+  if (p && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
+    const key = `${p.lat},${p.lon}`;
+    scene.setCity({ lat: p.lat, lon: p.lon, name: p.name });
+    if (key !== spokenCity && speak && $('city').value !== 'manual') say(cityReading(p));
+    spokenCity = key;
+  } else {
+    scene.setCity(null);
+    spokenCity = '';
+  }
+
+  const list = [];
+  if (natal) {
+    for (const e of readEvents()) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || e.date <= spokenBirth || !(e.type || e.text)) continue;
+      const key = `${e.date}|${e.type}`;
+      if (!eventCache.has(key)) eventCache.set(key, eventReading(e, spokenBirth, natal));
+      const r = eventCache.get(key);
+      list.push({ key, lon: r.lon, label: e.date.slice(0, 4) });
+      if (!spokenEvents.has(key)) {
+        spokenEvents.add(key);
+        if (speak) say(r.text);
+      }
+    }
+  }
+  scene.setEvents(list);
+}
+
+function candidateChart(input, peak) {
+  const utc = localToUtc(input.birthDate, peak.min, input.tz, input.lon);
+  return { asc: peak.asc, mc: peak.mc, planets: allLongitudes(utc) };
+}
 
 // Synthetic demo (positive-control-04 from data/fixtures). Not a real person.
 const DEMO = {
@@ -78,6 +182,7 @@ function addEventRow(ev = {}) {
   node.querySelector('.ev-del').addEventListener('click', () => {
     node.remove();
     save();
+    syncScene();
   });
   setBadge(node);
   $('events').append(node);
@@ -248,15 +353,20 @@ function run(e) {
   $('progress').hidden = false;
   $('bar').style.width = '0%';
   $('results').hidden = true;
+  scene.showChart(null);
+  scene.setScan(0);
+  say('Günün her dört dakikasını tek tek deniyorum; her biri için gökyüzünü yeniden kuruyorum…');
 
   worker.onmessage = ({ data }) => {
     if (data.type === 'progress') {
       $('bar').style.width = `${Math.round(data.f * 100)}%`;
+      scene.setScan(data.f);
       return;
     }
     $('run').disabled = false;
     $('run').textContent = 'Saatimi bul';
     $('progress').hidden = true;
+    scene.setScan(null);
     worker.terminate();
     worker = null;
     if (data.type === 'error') {
@@ -270,6 +380,7 @@ function run(e) {
     $('run').disabled = false;
     $('run').textContent = 'Saatimi bul';
     $('progress').hidden = true;
+    scene.setScan(null);
     $('error').textContent = `Beklenmeyen hata: ${err.message}`;
   };
   worker.postMessage(input);
@@ -349,12 +460,12 @@ function renderResults(run, trueMin = undefined) {
   const total = top.reduce((a, p) => a + p.mass, 0) || 1;
 
   const cands = top.map((p, i) => `
-    <div class="cand${i === 0 ? ' best' : ''}">
+    <button type="button" class="cand${i === (run.sel || 0) ? ' best' : ''}" data-i="${i}">
       <div class="rank">${i === 0 ? 'En olası' : `${i + 1}. ihtimal`}</div>
       <div class="time">${fmtClock(p.min)}</div>
       <div class="bar-mini"><span style="width:${Math.round((100 * p.mass) / total)}%"></span></div>
       <div class="meta"><span>${p.isDay ? '☀︎ Gündüz' : '☾ Gece'}</span><span>Yükselen ${esc(signOf(p.asc))}</span></div>
-    </div>`).join('');
+    </button>`).join('');
 
   const rows = result.perEvent.map((e, i) => {
     const ratio = e.nullMean > 0 ? e.score / e.nullMean : 0;
@@ -447,6 +558,16 @@ function renderResults(run, trueMin = undefined) {
   `;
   el.hidden = false;
 
+  const showCand = (i, speakIt) => {
+    run.sel = i;
+    el.querySelectorAll('.cand').forEach((c) => c.classList.toggle('best', Number(c.dataset.i) === i));
+    const chart = candidateChart(input, top[i]);
+    const n = scene.showChart(chart);
+    if (speakIt) say(resultReading({ label: fmtClock(top[i].min) }, chart, n));
+  };
+  el.querySelectorAll('.cand').forEach((c) => c.addEventListener('click', () => showCand(Number(c.dataset.i), false)));
+  if (trueMin === undefined) showCand(0, true);
+
   const refText = $('refText');
   const refType = $('refType');
   let refManual = false;
@@ -472,6 +593,7 @@ function renderResults(run, trueMin = undefined) {
     if (empty) empty.remove();
     addEventRow(ev);
     save();
+    syncScene();
     $('form').requestSubmit();
   });
 
@@ -508,15 +630,22 @@ function downloadCase(run, trueMin) {
 // ---------- wire up ----------
 
 fillCitySelect();
-applyState(load() || {});
+const saved = load();
+applyState(saved || {});
+for (const e of readEvents()) if (e.date) spokenEvents.add(`${e.date}|${e.type}`);
+syncScene({ speak: false });
+say(saved && saved.birthDate
+  ? 'Tekrar hoş geldin. Kaldığımız yerden devam edelim; haritan hâlâ burada.'
+  : 'Merhaba. Gökyüzünün senin doğduğun anki hâlini birlikte kuracağız. Önce doğum gününü söyle.');
 
 $('form').addEventListener('submit', run);
-$('form').addEventListener('input', () => { updateTzInfo(); save(); });
-$('form').addEventListener('change', () => { updateTzInfo(); save(); });
+$('form').addEventListener('input', () => { updateTzInfo(); save(); syncScene(); });
+$('form').addEventListener('change', () => { updateTzInfo(); save(); syncScene(); });
 $('addEvent').addEventListener('click', () => { addEventRow(); save(); });
 $('loadDemo').addEventListener('click', () => {
   applyState(DEMO);
   save();
+  syncScene();
   $('error').textContent = '';
   $('demoNote').hidden = false;
 });
@@ -525,5 +654,8 @@ $('clearAll').addEventListener('click', () => {
   localStorage.removeItem(STORE_KEY);
   applyState({});
   $('results').hidden = true;
+  spokenEvents.clear();
+  scene.showChart(null);
+  syncScene();
   $('demoNote').hidden = true;
 });
