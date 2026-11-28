@@ -60,8 +60,11 @@ yayınlanabilir; sunucu gerekmez.
 node scripts/eval.mjs data/real/v1.json --split holdout
 ```
 
-Rapor, kodun parmak izini içerir. Bu izin `prereg-v1` etiketindeki kodla
-eşleşmesi gerekir.
+Ön kayıtlı v1 testi `prereg-v1` etiketindeki kodla yapılır: önce
+`node scripts/filter-v1.mjs data/real/v1.json data/real/v1-only.json` ile v2'de
+eklenen para/borç olaylarını çıkarın, sonra etiketi ayrı bir klasöre alıp
+değerlendirmeyi süzülmüş dosyayla çalıştırın. Rapordaki parmak izi etiketteki
+kodla eşleşmelidir (bkz. `docs/TEST_PLANI.md` §8).
 
 ## Proje yapısı
 
@@ -69,7 +72,7 @@ eşleşmesi gerekir.
 src/engine/astro.js     gezegenler (astronomy-engine), ASC/MC, bütün burç evleri
 src/engine/time.js      yerel saat ↔ UTC (IANA / sabit fark / LMT)
 src/engine/rectify.js   aday ızgarası, puanlama, sıfır normalizasyonu, destek testi
-src/data/model.js       DONDURULMUŞ orb, ağırlık ve olay eşleştirmeleri
+src/data/model.js       orb, ağırlık ve olay eşleştirmeleri (v2; v1 = prereg-v1 etiketi)
 src/data/cities.js      81 il merkezinin koordinatları
 src/main.js, worker.js  arayüz (hesap Web Worker'da çalışır)
 scripts/eval.mjs        bilinen saatlerle kör değerlendirme
@@ -77,6 +80,7 @@ scripts/make-fixtures.mjs        sentetik pozitif/negatif kontrol verisi
 scripts/calibrate-temperature.mjs  sıcaklık kalibrasyonu (sadece sentetik veri)
 scripts/power.mjs       birincil ölçütün güç analizi (sadece sentetik veri)
 scripts/stats.mjs       kesin Poisson-binom ve sıralama testleri
+scripts/filter-v1.mjs   gerçek veriyi v1 testi için süzer (v2 türlerini çıkarır)
 ```
 
 ## Lisans

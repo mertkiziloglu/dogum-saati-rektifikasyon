@@ -56,6 +56,7 @@ export function createScene(canvas, { onYear } = {}) {
   let cx = 0;
   let cy = 0;
   let R = 100;
+  let bandH = 0; // height of the visible sky band (full height on desktop)
 
   // background stars
   const stars = Array.from({ length: 520 }, () => ({
@@ -118,10 +119,13 @@ export function createScene(canvas, { onYear } = {}) {
       cx = (left + W) / 2;
       cy = H * 0.5;
       R = Math.min((W - left) / 4.5, H * 0.22);
+      bandH = H;
     } else {
+      // Mobile: the globe lives in a fixed band at the top; the form scrolls below it.
+      bandH = Math.round(H * 0.42);
       cx = W / 2;
-      cy = Math.min(H * 0.25, 230);
-      R = Math.min(W * 0.2, H * 0.11);
+      cy = bandH * 0.54;
+      R = Math.min(W * 0.2, bandH / 4.3);
     }
   }
 
@@ -192,7 +196,7 @@ export function createScene(canvas, { onYear } = {}) {
       for (const [dx, dy] of l.anchors) {
         const x = l.x + dx;
         const y = l.y + dy;
-        if (x - hw < 2 || x + hw > W - 2 || y - hh < 2 || y + hh > H - 2) continue;
+        if (x - hw < 2 || x + hw > W - 2 || y - hh < 2 || y + hh > bandH - 2) continue;
         if (placed.some((r) => Math.abs(r.x - x) < r.hw + hw && Math.abs(r.y - y) < r.hh + hh)) continue;
         spot = { x, y };
         break;
@@ -543,7 +547,7 @@ export function createScene(canvas, { onYear } = {}) {
   function eventPos(ev) {
     const [x, y, z] = ringPoint(ev.lon, 1.95 + ev.k * 0.6, ev.h);
     const m = 28;
-    return [Math.max(m, Math.min(W - m, x)), Math.max(m, Math.min(H - m, y)), z];
+    return [Math.max(m, Math.min(W - m, x)), Math.max(m, Math.min(bandH - m, y)), z];
   }
 
   function drawEvents() {

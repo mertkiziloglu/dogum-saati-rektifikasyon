@@ -7,7 +7,10 @@
 // anything in this file after seeing test results invalidates the test:
 // bump MODEL_VERSION and run on a fresh holdout instead.
 
-export const MODEL_VERSION = 'v1';
+// v2 (after prereg-v1, before any real data was seen): adds two money
+// event types. Every orb, weight and mapping of the v1 types is unchanged.
+// The pre-registered v1 test must be run from the prereg-v1 tag.
+export const MODEL_VERSION = 'v2';
 
 // Event type -> significators. Mapping follows the starting table in the
 // knowledge base; traditions disagree, so several houses are allowed.
@@ -52,6 +55,15 @@ export const EVENT_TYPES = {
   legal: {
     label: 'Hukuki sorun / dava',
     houses: [7, 9, 12], planets: ['Saturn'], axis: { asc: 0.8, mc: 0.8 },
+  },
+  // v2: 2nd house = own money, 8th = other people's money (loans, debts, inheritance).
+  money_gain: {
+    label: 'Büyük para girişi / miras / kazanç',
+    houses: [2, 8], planets: ['Jupiter', 'Venus'], axis: { asc: 0.8, mc: 0.7 },
+  },
+  debt: {
+    label: 'Borç / kredi (alma, verme, kapatma)',
+    houses: [2, 8], planets: ['Saturn'], axis: { asc: 0.8, mc: 0.7 },
   },
 };
 

@@ -1,4 +1,6 @@
-# Algoritma (model v1)
+# Algoritma (model v2)
+
+> v2, v1'e iki olay türü ekler (`money_gain`, `debt`; 2. ve 8. evler). Diğer her şey v1 ile aynıdır. Ayrıntı: `TEST_PLANI.md` §8.
 
 Tüm sayısal değerler `src/data/model.js` dosyasında tutulur ve gerçek kişilerle
 test edilmeden önce dondurulmuştur. Gerekçeler için `BILGI_TABANI.md` dosyasına

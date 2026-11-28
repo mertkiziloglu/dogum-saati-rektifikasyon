@@ -30,6 +30,13 @@ describe('classifyEvent', () => {
     ['Üniversiteden mezun oldum', 'education'],
     ['Dava açıldı', 'legal'],
     ['Babam öldü', 'parent_death'],
+    ['Kredi çektim, borçlandım', 'debt'],
+    ['Borcumu kapattım', 'debt'],
+    ['Arkadaşıma borç verdim', 'debt'],
+    ['Bankadan borç aldım', 'debt'],
+    ['Yüklü miktarda para geldi', 'money_gain'],
+    ['Dedemden miras kaldı', 'money_gain'],
+    ['Para cezası aldım', 'legal'],
     ['Babam ameliyat oldu', 'accident'],
     ['Annem hasta oldu', 'accident'],
   ];

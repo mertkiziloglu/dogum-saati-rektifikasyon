@@ -36,6 +36,14 @@ const RULES = [
       || /(dogum yaptim|anne oldum|baba oldum|evlat edin)/.test(t),
   },
   {
+    type: 'debt',
+    test: (t) => /(kredi|borc|borclan|iflas|haciz|taksit|ipotek|batik)/.test(t),
+  },
+  {
+    type: 'money_gain',
+    test: (t) => /(yuklu|para geldi|para kazan|miras|ikramiye|piyango|buyuk kazanc|servet|zengin|tazminat aldim|hisse sat)/.test(t),
+  },
+  {
     type: 'career_down',
     test: (t) => /(isten|isimden|isinden)\s*(atil|cikar|kovul|ayril|cik)/.test(t)
       || /(issiz|kovul|iflas|isimi kaybet|isini kaybet|is kaybi|sirket(im)? bat|istifa|emekli)/.test(t),

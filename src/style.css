@@ -58,10 +58,6 @@ body {
   margin: 0 0 0 max(16px, 5vw);
   padding: 44px 0 24px;
 }
-@media (max-width: 899px) {
-  .panel { margin: 0 auto; padding-top: min(54vh, 480px); }
-  .year-big { font-size: 30px; }
-}
 
 /* ---------- header ---------- */
 .hero { padding: 0 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
@@ -176,11 +172,11 @@ input.masked:not(:focus) { color: transparent; text-shadow: 0 0 9px var(--muted)
 .event .ev-del { grid-column: 3; grid-row: 1; }
 .event .ev-date { grid-column: 1; }
 .event .ev-prec { grid-column: 2 / -1; }
-.event .ev-typebar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.event .ev-typebar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .event .ev-typebar:has(.ev-badge:empty) { display: none; }
 .ev-badge { font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
 .event .ev-type, #refType {
-  width: auto; min-height: 30px; padding: 3px 8px; font-size: 13px;
+  width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; text-overflow: ellipsis; min-height: 30px; padding: 3px 8px; font-size: 13px;
   background: transparent; border-color: var(--line); color: var(--brass);
 }
 .event.needs-type .ev-type { color: var(--warn); border-color: var(--warn); }
@@ -223,7 +219,7 @@ details.test summary::-webkit-details-marker { display: none; }
 .top3 { margin-bottom: 16px; }
 .top3 h2 { font: 400 26px/1.2 var(--serif); margin: 0 0 14px; }
 .cands { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-@media (max-width: 420px) { .cands { grid-template-columns: 1fr; } }
+@media (max-width: 330px) { .cands { grid-template-columns: 1fr; } }
 .cand {
   font: inherit; color: inherit; text-align: left; cursor: pointer;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
@@ -277,3 +273,29 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .site-footer a { color: var(--muted); text-underline-offset: 3px; }
 .muted { color: var(--muted); }
 code { font-size: 0.92em; background: var(--field); padding: 1px 5px; border-radius: 3px; }
+
+/* ---------- mobile (kept last so it overrides the base rules) ---------- */
+@media (max-width: 899px) {
+  /* Globe stays in the top 42% of the screen; the form scrolls in its own pane. */
+  .panel {
+    position: fixed; top: 42vh; bottom: 0; left: 0; right: 0;
+    width: auto; margin: 0; padding: 18px 16px 28px;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -24px 40px rgba(9, 11, 18, 0.85);
+  }
+  .panel > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+  .hero { padding-bottom: 16px; margin-bottom: 14px; }
+  .meta-line { margin-bottom: 10px; font-size: 10px; }
+  .hero h1 { font-size: 32px; margin-bottom: 6px; }
+  .sub { font-size: 15.5px; margin-bottom: 10px; }
+  .oracle { top: -18px; margin-left: -16px; margin-right: -16px; border-radius: 0; border-left-width: 0; border-right: 0; border-top: 0; padding-left: 16px; }
+  .results { scroll-margin-top: 140px; }
+  .year-big {
+    left: 16px !important; top: 14px !important; transform: none;
+    font-size: 20px; letter-spacing: 0.18em; padding-left: 0;
+  }
+  .year-big:not(:empty)::after { text-align: left; margin-top: 6px; font-size: 9px; }
+  .event .ev-date, .refine-row input[type="date"] { padding-left: 8px; padding-right: 6px; font-size: 14px; }
+}

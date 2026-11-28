@@ -170,3 +170,18 @@ vaka). Sonuçlar 60 tekrarla, dondurulmuş modelle üretildi (`reports/`).
 - Bu kontroller sadece yazılımın sinyal olduğunda onu yakalayabildiğini
   gösterir. **Gerçek hayatta böyle bir sinyal olup olmadığı hakkında hiçbir
   şey söylemez.**
+
+## 8. Ek (28.11.2026): model v2
+
+Bu ek, v1 ön kaydından sonra ama **hiçbir gerçek veri görülmeden** yazıldı. Yukarıdaki
+ölçütler ve karar kuralları değişmedi.
+
+- **Ne değişti:** Uygulamaya iki yeni olay türü eklendi: "Büyük para girişi / miras /
+  kazanç" (`money_gain`) ve "Borç / kredi (alma, verme, kapatma)" (`debt`). İkisi de
+  2. ve 8. evlerle eşleşir. v1'deki 10 türün orb, ağırlık ve eşleştirmeleri aynen duruyor.
+- **v1 testi:** `prereg-v1` etiketindeki kodla yapılır. Toplanan kayıtlar önce
+  `node scripts/filter-v1.mjs data/real/v1.json data/real/v1-only.json` ile süzülür.
+  Bu betik v2 türlerindeki olayları çıkarır ve 3'ten az olayla kalan kişileri dışarıda
+  bırakır. Çıkarılan olay ve kişi sayısı raporlanır.
+- **v2 testi:** v2'nin kendi testi için aynı kurallarla, v1 verisinden ayrı **yeni**
+  kişiler toplanır (§2'deki kural).
