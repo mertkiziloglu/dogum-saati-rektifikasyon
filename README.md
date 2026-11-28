@@ -1,0 +1,79 @@
+# Doğum Saati Rektifikasyonu
+
+Hayattaki önemli olayların tarihlerinden doğum saatini tahmin etmeye çalışan,
+**ücretsiz** ve **tamamen tarayıcıda çalışan** bir web uygulaması. Doğum
+verileri hiçbir sunucuya gönderilmez.
+
+Benzer araçlardan farkı **dürüst olması**:
+
+- **Tek saat değil, dağılım:** Uygulama tek bir saat söylemez. Bir olasılık
+  dağılımı, en olası 3 saati, güven aralıklarını ve gündüz/gece olasılığını
+  gösterir.
+- **Rastgele tarihlerle sınama:** Her sonuç, aynı haritada **rastgele
+  tarihli** olaylarla 60 kez tekrarlanan hesapla karşılaştırılır ve
+  "destekleniyor / desteklenmiyor" diye etiketlenir.
+- **Test modu:** Doğum saatini bilenler aracı kendileri sınayabilir. Vakalar
+  JSON olarak indirilip ön kayıtlı bir teste eklenebilir.
+
+> **Bilimsel durum:** Doğum saati bilinen 63 kişiyle yapılan tek bilgisayarlı
+> rektifikasyon testi (Stellium, 2026) saati şanstan iyi bulamadı. Sadece
+> gündüz/gece ayrımı (~%70) şansın üzerinde çıktı. Astrolojinin genel
+> kontrollü testleri de (Carlson 1985, Dean & Kelly 2003) şans düzeyinde
+> kaldı. Ayrıntılar: [`docs/BILGI_TABANI.md`](docs/BILGI_TABANI.md).
+
+## Çalıştırma
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # birim testleri (geometri, saat dilimi, motor)
+npm run build      # dist/ klasörüne statik site
+```
+
+`dist/` klasörü herhangi bir statik hostingde (GitHub Pages, Netlify vb.)
+yayınlanabilir; sunucu gerekmez.
+
+## Belgeler
+
+| Dosya | İçerik |
+|---|---|
+| [`docs/BILGI_TABANI.md`](docs/BILGI_TABANI.md) | Derin araştırmanın özeti: doğrulanmış bulgular, doğrulanmamış notlar, eksikler, kaynaklar |
+| [`docs/ALGORITMA.md`](docs/ALGORITMA.md) | Hesap çekirdeği, puanlama, sıfır normalizasyonu, destek testi, kalibrasyon |
+| [`docs/TEST_PLANI.md`](docs/TEST_PLANI.md) | Gerçek kişilerle yapılacak ön kayıtlı test planı (`prereg-v1` etiketiyle donduruldu) |
+| [`reports/`](reports) | Sentetik pozitif/negatif kontrol raporları |
+
+## Kendi testinizi yapmak
+
+1. Doğum saati **hastane kaydı veya doğum belgesiyle** belgeli kişileri bulun.
+2. Uygulamada "Test modu"nu açın. Gerçek saati gizli alana girin, olayları
+   gerçek saate bakmadan girin, hesaplayın.
+3. "Vakayı JSON olarak indir" ile kaydı alın. Kayıtları
+   `data/real/v1.json` dosyasında `{"people": [ ... ]}` biçiminde toplayın.
+   Bu klasör git'e girmez.
+4. En az 45 kişi olunca:
+
+```bash
+node scripts/eval.mjs data/real/v1.json --split holdout
+```
+
+Rapor, kodun parmak izini içerir. Bu izin `prereg-v1` etiketindeki kodla
+eşleşmesi gerekir.
+
+## Proje yapısı
+
+```
+src/engine/astro.js     gezegenler (astronomy-engine), ASC/MC, bütün burç evleri
+src/engine/time.js      yerel saat ↔ UTC (IANA / sabit fark / LMT)
+src/engine/rectify.js   aday ızgarası, puanlama, sıfır normalizasyonu, destek testi
+src/data/model.js       DONDURULMUŞ orb, ağırlık ve olay eşleştirmeleri
+src/data/cities.js      81 il merkezinin koordinatları
+src/main.js, worker.js  arayüz (hesap Web Worker'da çalışır)
+scripts/eval.mjs        bilinen saatlerle kör değerlendirme
+scripts/make-fixtures.mjs        sentetik pozitif/negatif kontrol verisi
+scripts/calibrate-temperature.mjs  sıcaklık kalibrasyonu (sadece sentetik veri)
+```
+
+## Lisans
+
+MIT. Gezegen hesapları için kullanılan [astronomy-engine](https://github.com/cosinekitty/astronomy)
+de MIT lisanslıdır. Swiss Ephemeris kullanılmadığı için AGPL yükümlülüğü yoktur.

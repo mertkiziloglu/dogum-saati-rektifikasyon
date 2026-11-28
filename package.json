@@ -1,0 +1,26 @@
+{
+  "name": "dogum-saati-rektifikasyon",
+  "version": "1.0.0",
+  "description": "Ücretsiz, tarayıcıda çalışan doğum saati rektifikasyon aracı ve dürüst test düzeneği",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "eval": "node scripts/eval.mjs",
+    "fixtures": "node scripts/make-fixtures.mjs"
+  },
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "astronomy-engine": "^2.1.19",
+    "luxon": "^3.7.2",
+    "tz-lookup": "^6.1.25"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}

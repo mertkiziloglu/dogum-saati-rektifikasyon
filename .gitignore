@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+# Real people's birth data must never be committed (see docs/TEST_PLANI.md)
+data/real/
+vaka-*.json
