@@ -176,12 +176,30 @@ vaka). Sonuçlar 60 tekrarla, dondurulmuş modelle üretildi (`reports/`).
 Bu ek, v1 ön kaydından sonra ama **hiçbir gerçek veri görülmeden** yazıldı. Yukarıdaki
 ölçütler ve karar kuralları değişmedi.
 
-- **Ne değişti:** Uygulamaya iki yeni olay türü eklendi: "Büyük para girişi / miras /
-  kazanç" (`money_gain`) ve "Borç / kredi (alma, verme, kapatma)" (`debt`). İkisi de
-  2. ve 8. evlerle eşleşir. v1'deki 10 türün orb, ağırlık ve eşleştirmeleri aynen duruyor.
+- **Ne değişti:**
+  - Beş yeni olay türü: büyük para girişi (`money_gain`), borç/kredi (`debt`), ev/mülk
+    (`property`), kardeş (`sibling`), yakın kaybı (`loss_other`).
+  - Olaya özgü hassas noktalar: olayın köşe olmayan evlerinin başlangıcı ve geleneksel
+    lotlar (Kader, Ruh, Evlilik, Çocuk, Baba, Anne). Ayrıntı: `ALGORITMA.md` §4a.
+  - v1'deki orb ve ağırlıklar değişmedi; ama yeni terim v1 türlerinin puanına da eklendiği
+    için v1 türlerinde de sonuçlar v1'den farklıdır.
 - **v1 testi:** `prereg-v1` etiketindeki kodla yapılır. Toplanan kayıtlar önce
   `node scripts/filter-v1.mjs data/real/v1.json data/real/v1-only.json` ile süzülür.
   Bu betik v2 türlerindeki olayları çıkarır ve 3'ten az olayla kalan kişileri dışarıda
   bırakır. Çıkarılan olay ve kişi sayısı raporlanır.
 - **v2 testi:** v2'nin kendi testi için aynı kurallarla, v1 verisinden ayrı **yeni**
   kişiler toplanır (§2'deki kural).
+- **v2 sentetik kontrolleri** (`reports/v2/`, 100'er vaka, 60 tekrar; v1 raporları `reports/` altında aynen duruyor):
+
+  | Set | v1 sıralama | v2 sıralama | v2 ±60 dk | v2 %80 kapsama |
+  |---|---|---|---|---|
+  | Negatif (sinyal yok) | 0,479 | 0,509 | 9/100 | %19 |
+  | Seyreltilmiş pozitif | 0,750 | 0,727 | 10/100 | %43 |
+  | Tam pozitif | 0,922 | 0,906 | 25/100 | %80 |
+
+  Negatif kontrol hâlâ şans düzeyinde: yeni terimler olmayan bir sinyal uydurmuyor.
+  Pozitif kontrollerde hafif düşüş bekleniyordu, çünkü sentetik sinyal sadece v1
+  tekniklerine (ASC/MC'ye transit ve solar arc) yerleştirilmişti. Yeni noktalar bu
+  veride bilgi taşımaz, yalnızca gürültü ekler. **Yeni eşleştirmenin gerçek hayatta
+  işe yarayıp yaramadığını sentetik veri gösteremez; bunu ancak gerçek kişilerle
+  yapılacak v2 testi gösterir.**

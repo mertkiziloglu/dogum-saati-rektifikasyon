@@ -36,6 +36,16 @@ const RULES = [
       || /(dogum yaptim|anne oldum|baba oldum|evlat edin)/.test(t),
   },
   {
+    type: 'loss_other',
+    test: (t, died) => died || /(vefat|rahmet|cenaze|hayatini kaybet)/.test(t)
+      || (/(dede|nine|babaanne|anneanne|esimi|esim|kardesimi|amca|dayi|teyze|hala|kuzen|torun)/.test(t) && /(kaybet|yitir)/.test(t)),
+  },
+  { type: 'sibling', test: (t) => /kardes/.test(t) },
+  {
+    type: 'property',
+    test: (t) => /(ev aldi|ev sat|evi sat|daire al|daire sat|arsa|mulk|tapu|ev sahibi oldum|evimizi al|ev satin|yazlik al|dukkan al)/.test(t),
+  },
+  {
     type: 'debt',
     test: (t) => /(kredi|borc|borclan|iflas|haciz|taksit|ipotek|batik)/.test(t),
   },

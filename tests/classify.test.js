@@ -37,6 +37,11 @@ describe('classifyEvent', () => {
     ['Yüklü miktarda para geldi', 'money_gain'],
     ['Dedemden miras kaldı', 'money_gain'],
     ['Para cezası aldım', 'legal'],
+    ['Dedemi kaybettim', 'loss_other'],
+    ['Eşim vefat etti', 'loss_other'],
+    ['Kardeşim evlendi', 'sibling'],
+    ['Krediyle ev aldım', 'property'],
+    ['Arsamızı sattık', 'property'],
     ['Babam ameliyat oldu', 'accident'],
     ['Annem hasta oldu', 'accident'],
   ];
@@ -47,6 +52,6 @@ describe('classifyEvent', () => {
   it('returns null when nothing matches', () => {
     expect(classifyEvent('')).toBeNull();
     expect(classifyEvent('güzel bir gündü')).toBeNull();
-    expect(classifyEvent('Çocukluk arkadaşım öldü')).not.toBe('child_birth');
+    expect(classifyEvent('Çocukluk arkadaşım öldü')).toBe('loss_other');
   });
 });

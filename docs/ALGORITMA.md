@@ -1,6 +1,6 @@
 # Algoritma (model v2)
 
-> v2, v1'e iki olay türü ekler (`money_gain`, `debt`; 2. ve 8. evler). Diğer her şey v1 ile aynıdır. Ayrıntı: `TEST_PLANI.md` §8.
+> v2, v1'e beş olay türü ve olaya özgü hassas noktalar (evlerin başlangıçları ve lotlar) ekler; bkz. §4a. v1'in orb ve ağırlıkları değişmedi. Ayrıntı: `TEST_PLANI.md` §8.
 
 Tüm sayısal değerler `src/data/model.js` dosyasında tutulur ve gerçek kişilerle
 test edilmeden önce dondurulmuştur. Gerekçeler için `BILGI_TABANI.md` dosyasına
@@ -67,6 +67,29 @@ Tüm temaslar sert açılardır: kavuşum (ağırlık 1,0), karşıtlık (0,9) v
 | Solar arc | Yönlendirilmiş ASC/MC'nin natal gezegenlere, yönlendirilmiş gezegenlerin natal ASC/MC'ye açısı (yay = progrese Güneş − natal Güneş) | 0,6° | 1,0 |
 | Progresyon | Progrese Ay'ın natal ASC/MC'ye, progrese ASC'nin (solar arc MC'den) natal gezegenlere açısı | 1,0° | 0,6 |
 | Profeksiyon | Yılın lordu (yaşa göre ilerleyen burcun yöneticisi) olayın göstergesi mi? | — | 0,5 |
+
+### 4a. Olaya özgü hassas noktalar (v2)
+
+v1'de olay türü sadece hangi gezegenlerin gösterge sayılacağını belirliyordu; temaslar
+yalnızca ASC/DSC ve MC/IC eksenlerine bakıyordu. v2'de her olay türünün kendi noktaları da var:
+
+- **Olayın evlerinin başlangıcı:** Köşe olmayan evler için ASC'den eşit ev başlangıcı
+  (ASC + 30° × (ev − 1)). Örneğin para olaylarında 2. ve 8. evin başı, çocukta 5. evin başı.
+- **Lotlar:** Her biri ASC + A − B ile hesaplanır; gece doğumlarında gelenek tersine çevirdiyse
+  ters çevrilir.
+
+| Lot | Gündüz formülü | Kullanan olaylar |
+|---|---|---|
+| Kader (Fortune) | ASC + Ay − Güneş | Kaza/hastalık, para, borç, mülk |
+| Ruh (Spirit) | ASC + Güneş − Ay | Kariyer (yükseliş ve kriz), eğitim |
+| Evlilik | ASC + Venüs − Satürn | Evlilik, ayrılık |
+| Çocuk | ASC + Satürn − Jüpiter | Çocuk doğumu |
+| Baba | ASC + Satürn − Güneş | Anne/baba kaybı |
+| Anne | ASC + Ay − Venüs | Anne/baba kaybı |
+
+Bu noktalar yükselenle birlikte kaydığı için doğum saatine duyarlıdır. Puanı: dış gezegen
+transitlerinin noktaya sert açısı + solar arc ile yönlendirilmiş gösterge gezegenlerin noktaya
+sert açısı, nokta sayısına bölünür, ağırlık 0,6.
 
 Tarih kesinliğine göre olay şu tarihlerle temsil edilir:
 

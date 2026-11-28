@@ -181,6 +181,7 @@ function buildCandidates(input, birthRefMs) {
     // Sun above the horizon ⇔ Sun lies in the half of the ecliptic from DSC through MC to ASC.
     const isDay = norm360(natal.Sun - ang.asc) > 180;
     return {
+      lots: lotsFor(ang.asc, natal, isDay),
       min: m, utcMs: utc.getTime(), asc: ang.asc, mc: ang.mc, eps: ang.eps,
       ascSign: signIndex(ang.asc),
       natal, natalArr: Float64Array.from(PLANETS, (p) => natal[p]),
@@ -188,6 +189,24 @@ function buildCandidates(input, birthRefMs) {
     };
   });
 }
+
+/**
+ * Traditional Lots (Hellenistic), each = ASC + A − B, reversed by night where
+ * the tradition reverses it. They move with the ascendant like the angles do.
+ */
+function lotsFor(asc, n, isDay) {
+  const lot = (a, b) => norm360(asc + a - b);
+  return {
+    fortune: isDay ? lot(n.Moon, n.Sun) : lot(n.Sun, n.Moon),
+    spirit: isDay ? lot(n.Sun, n.Moon) : lot(n.Moon, n.Sun),
+    marriage: lot(n.Venus, n.Saturn),
+    children: isDay ? lot(n.Saturn, n.Jupiter) : lot(n.Jupiter, n.Saturn),
+    father: isDay ? lot(n.Saturn, n.Sun) : lot(n.Sun, n.Saturn),
+    mother: isDay ? lot(n.Moon, n.Venus) : lot(n.Venus, n.Moon),
+  };
+}
+
+const ANGULAR = new Set([1, 4, 7, 10]);
 
 const PLANET_INDEX = Object.fromEntries(PLANETS.map((p, i) => [p, i]));
 const MOON_I = PLANET_INDEX.Moon;
@@ -210,7 +229,13 @@ function significators(cand, type) {
   for (let i = 0; i < PLANETS.length; i++) {
     bonus[i] = set.has(PLANETS[i]) ? 1 + PARAMS.significatorBonus : 1;
   }
-  const out = { set, bonus };
+  // v2: event-specific sensitive points = cusps of the event's non-angular
+  // houses (equal houses from the ASC) + the event's Lots.
+  const points = [];
+  for (const h of T.houses) if (!ANGULAR.has(h)) points.push(norm360(cand.asc + 30 * (h - 1)));
+  for (const l of T.lots || []) points.push(cand.lots[l]);
+  const sigIdx = PLANETS.map((p, i) => (set.has(p) ? i : -1)).filter((i) => i >= 0);
+  const out = { set, bonus, points: Float64Array.from(points), sigIdx: Int32Array.from(sigIdx) };
   cand.sigCache[type] = out;
   return out;
 }
@@ -220,7 +245,7 @@ function significators(cand, type) {
 function scoreSample(cand, type, smp, lat, birthRefMs) {
   const T = EVENT_TYPES[type];
   const P = PARAMS;
-  const { set, bonus } = significators(cand, type);
+  const { set, bonus, points, sigIdx } = significators(cand, type);
   const asc = cand.asc;
   const mc = cand.mc;
   const axA = T.axis.asc;
@@ -266,7 +291,19 @@ function scoreSample(cand, type, smp, lat, birthRefMs) {
   const lord = SIGN_RULER[(cand.ascSign + smp.prof) % 12];
   const pf = set.has(lord) ? 1 : 0;
 
-  return P.transit.weight * tr + P.solarArc.weight * sa + P.progressed.weight * pr + P.profection.weight * pf;
+  // 5) v2: transits and solar-arc-directed significators to the event's own points.
+  let pt = 0;
+  if (points.length) {
+    for (let q = 0; q < points.length; q++) {
+      const x0 = points[q];
+      for (let k = 0; k < OUTER_I.length; k++) pt += OUTER_W[k] * bonus[OUTER_I[k]] * hardK(smp.trArr[k], x0, st);
+      for (let j = 0; j < sigIdx.length; j++) pt += 2 * hardK(natal[sigIdx[j]] + arc, x0, ss);
+    }
+    pt /= points.length;
+  }
+
+  return P.transit.weight * tr + P.solarArc.weight * sa + P.progressed.weight * pr + P.profection.weight * pf
+    + P.points.weight * pt;
 }
 
 function eventScore(cand, pe, lat, birthRefMs) {
