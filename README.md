@@ -4,6 +4,8 @@ Hayattaki önemli olayların tarihlerinden doğum saatini tahmin etmeye çalış
 **ücretsiz** ve **tamamen tarayıcıda çalışan** bir web uygulaması. Doğum
 verileri hiçbir sunucuya gönderilmez.
 
+**Canlı site:** https://mertkiziloglu.github.io/dogum-saati-rektifikasyon/
+
 Benzer araçlardan farkı **dürüst olması**:
 
 - **Tek saat değil, dağılım:** Uygulama tek bir saat söylemez. Bir olasılık
