@@ -6,6 +6,8 @@
 // worker's progress drives the scan, and the final "lined world" is the
 // actual chart (ASC/MC axes + aspects) of the selected candidate.
 
+import { LAND_MASK, COASTLINES } from './data/land.js';
+
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const GLYPHS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map((g) => g + '︎');
@@ -44,6 +46,7 @@ function mulberry(seed) {
 
 export function createScene(canvas, { onYear } = {}) {
   const ctx = canvas.getContext('2d');
+  const llToXyz = (lat, lon) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rand = mulberry(7);
 
@@ -58,15 +61,30 @@ export function createScene(canvas, { onYear } = {}) {
   const stars = Array.from({ length: 520 }, () => ({
     x: rand(), y: rand(), r: rand() ** 3 * 1.6 + 0.3, a: 0.25 + rand() * 0.75, f: 0.5 + rand() * 2, p: rand() * TAU,
   }));
-  // globe dots (fibonacci sphere)
+  // globe dots on land only (fibonacci sphere filtered by the Natural Earth mask)
+  const maskBits = Uint8Array.from(atob(LAND_MASK), (c) => c.charCodeAt(0));
+  const isLand = (lat, lon) => {
+    const r = Math.min(179, Math.max(0, Math.floor(90 - lat)));
+    const c = ((Math.floor(lon + 180) % 360) + 360) % 360;
+    const k = r * 360 + c;
+    return (maskBits[k >> 3] >> (k & 7)) & 1;
+  };
   const dots = [];
-  const N = 900;
+  const N = 7000;
   for (let i = 0; i < N; i++) {
     const y = 1 - (2 * (i + 0.5)) / N;
     const r = Math.sqrt(1 - y * y);
     const th = i * Math.PI * (3 - Math.sqrt(5));
-    dots.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+    const x = Math.cos(th) * r;
+    const z = Math.sin(th) * r;
+    if (isLand(Math.asin(y) / DEG, Math.atan2(x, z) / DEG)) dots.push([x, y, z]);
   }
+  const coasts = COASTLINES.map((ring) => {
+    const pts = [];
+    for (let i = 0; i < ring.length; i += 2) pts.push(llToXyz((ring[i + 1] / 10) * DEG, (ring[i] / 10) * DEG));
+    pts.push(pts[0]);
+    return pts;
+  });
 
   const S = {
     t: 0,
@@ -118,7 +136,6 @@ export function createScene(canvas, { onYear } = {}) {
     const z2 = y * st + z1 * ct;
     return [cx + x1 * R, cy - y2 * R, z2];
   }
-  const llToXyz = (lat, lon) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
 
   // Ring: ecliptic longitude (deg) at radius k*R, height h*R above the ring plane.
   function ringPoint(lonDeg, k, h = 0) {
@@ -246,13 +263,14 @@ export function createScene(canvas, { onYear } = {}) {
     ctx.fill();
 
     // dots (fade out as the globe becomes "lined")
-    const dotA = 1 - S.lined * 0.7;
+    const dotA = 1 - S.lined * 0.55;
+    const ds = Math.max(1.3, R / 90);
+    ctx.fillStyle = '#c9c0ff';
     for (const [x, y, z] of dots) {
       const [px, py, pz] = globePoint(x, y, z);
       if (pz < 0) continue;
-      ctx.globalAlpha = (0.15 + 0.75 * pz) * dotA;
-      ctx.fillStyle = '#bfb6ff';
-      ctx.fillRect(px - 0.8, py - 0.8, 1.6, 1.6);
+      ctx.globalAlpha = (0.25 + 0.75 * pz) * dotA;
+      ctx.fillRect(px - ds / 2, py - ds / 2, ds, ds);
     }
     ctx.globalAlpha = 1;
 
@@ -269,6 +287,10 @@ export function createScene(canvas, { onYear } = {}) {
       }
       ctx.stroke();
     };
+    // coastlines
+    ctx.strokeStyle = `rgba(220,212,255,${0.28 + S.lined * 0.5})`;
+    ctx.lineWidth = 1 + S.lined * 0.4;
+    for (const c of coasts) seg(c);
     ctx.strokeStyle = `rgba(170,160,255,${lineA})`;
     ctx.lineWidth = 1;
     for (let lon = 0; lon < 360; lon += 20) {

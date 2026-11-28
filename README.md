@@ -81,3 +81,5 @@ scripts/stats.mjs       kesin Poisson-binom ve sıralama testleri
 
 MIT. Gezegen hesapları için kullanılan [astronomy-engine](https://github.com/cosinekitty/astronomy)
 de MIT lisanslıdır. Swiss Ephemeris kullanılmadığı için AGPL yükümlülüğü yoktur.
+Dünya haritası [Natural Earth](https://www.naturalearthdata.com/) 1:110m kara verisinden
+(kamu malı) `scripts/build-land.mjs` ile üretildi (`src/data/land.js`).
