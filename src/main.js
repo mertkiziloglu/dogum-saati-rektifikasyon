@@ -415,6 +415,7 @@ function run(e) {
   clearNotes();
   $('resultBody').innerHTML = '';
   $('notesCard').classList.add('live');
+  $('notesCard').classList.remove('done', 'open');
   $('results').hidden = false;
   $('results').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   const typed = typeNotes(notesFor(input, placeName));
@@ -460,18 +461,17 @@ function run(e) {
 // ---------- results ----------
 
 const pct = (x, d = 0) => `%${(100 * x).toFixed(d)}`;
-const segText = (segs) => (segs.length
-  ? segs.slice(0, 6).map((s) => `${fmtClock(s.startMin)}–${fmtClock(s.endMin)}`).join(', ') + (segs.length > 6 ? ` ve ${segs.length - 6} parça daha` : '')
-  : '—');
 
-function chartSvg(result, trueMin) {
+/** 24-hour (or window) timeline of the posterior: day/night bands, three marked candidates. */
+function chartSvg(result, trueMin, sel = 0) {
   const g = result.grid;
-  const W = 800;
-  const H = 230;
-  const L = 36;
-  const R = 12;
-  const T = 14;
-  const B = 34;
+  const narrow = window.innerWidth < 600;
+  const W = narrow ? 420 : 800;
+  const H = narrow ? 150 : 168;
+  const L = 8;
+  const R = 8;
+  const T = 26;
+  const B = 30;
   const step = PARAMS.gridStepMin;
   const lo = g[0].min;
   const hi = g[g.length - 1].min + step;
@@ -483,43 +483,66 @@ function chartSvg(result, trueMin) {
   let start = 0;
   for (let i = 1; i <= g.length; i++) {
     if (i === g.length || g[i].isDay !== g[start].isDay) {
-      const fill = g[start].isDay ? 'var(--day)' : 'var(--night)';
-      bands += `<rect x="${x(g[start].min).toFixed(1)}" y="${T}" width="${(x(g[i - 1].min + step) - x(g[start].min)).toFixed(1)}" height="${H - T - B}" fill="${fill}"/>`;
+      if (g[start].isDay) {
+        bands += `<rect x="${x(g[start].min).toFixed(1)}" y="${T - 14}" width="${(x(g[i - 1].min + step) - x(g[start].min)).toFixed(1)}" height="${H - T - B + 14}" fill="var(--day)"/>`;
+      }
       start = i;
     }
   }
 
-  let d = `M ${x(lo).toFixed(1)} ${y(0).toFixed(1)}`;
-  for (const c of g) d += ` L ${x(c.min + step / 2).toFixed(1)} ${y(c.p).toFixed(1)}`;
-  d += ` L ${x(hi).toFixed(1)} ${y(0).toFixed(1)} Z`;
+  let line = '';
+  for (const [k, c] of g.entries()) line += `${k ? 'L' : 'M'} ${x(c.min + step / 2).toFixed(1)} ${y(c.p).toFixed(1)} `;
+  const area = `M ${x(lo).toFixed(1)} ${y(0).toFixed(1)} ${line.replace(/^M/, 'L')} L ${x(hi).toFixed(1)} ${y(0).toFixed(1)} Z`;
 
   const span = hi - lo;
-  const tickEvery = span > 720 ? 120 : span > 240 ? 60 : 30;
+  const tickEvery = span > 720 ? (narrow ? 360 : 180) : span > 240 ? (narrow ? 120 : 60) : 30;
   let ticks = '';
   for (let m = Math.ceil(lo / tickEvery) * tickEvery; m <= hi; m += tickEvery) {
-    ticks += `<line x1="${x(m)}" x2="${x(m)}" y1="${H - B}" y2="${H - B + 5}" stroke="var(--muted)"/>`;
-    ticks += `<text x="${x(m)}" y="${H - B + 19}" text-anchor="middle" font-size="12" fill="var(--muted)">${fmtClock(m)}</text>`;
+    const xm = x(m).toFixed(1);
+    ticks += `<line x1="${xm}" x2="${xm}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--line-strong)"/>`;
+    const anchor = m <= lo ? 'start' : m >= hi ? 'end' : 'middle';
+    ticks += `<text x="${xm}" y="${H - B + 18}" text-anchor="${anchor}" class="tick">${m >= 1440 ? '24:00' : fmtClock(m)}</text>`;
   }
 
-  const peaks = result.peaks.map((p, i) => `
-    <circle cx="${x(p.min + step / 2)}" cy="${y(result.grid[p.index].p)}" r="4" fill="var(--curve)"/>
-    <text x="${x(p.min + step / 2)}" y="${Math.max(T + 10, y(result.grid[p.index].p) - 8)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)">${i + 1}</text>`).join('');
+  const marks = result.peaks.map((p, i) => {
+    const px = x(p.min + step / 2).toFixed(1);
+    const py = y(result.grid[p.index].p).toFixed(1);
+    const on = i === sel;
+    return `<g class="mark${on ? ' on' : ''}">
+      <line x1="${px}" x2="${px}" y1="${py}" y2="${H - B}" stroke="${on ? 'var(--brass)' : 'var(--line-strong)'}" stroke-dasharray="${on ? '' : '2 3'}"/>
+      <circle cx="${px}" cy="${py}" r="${on ? 4.5 : 3}" fill="${on ? 'var(--brass)' : 'var(--text)'}"/>
+      <text x="${px}" y="${Math.max(12, Number(py) - 10)}" text-anchor="middle" class="roman">${['I', 'II', 'III'][i]}</text>
+    </g>`;
+  }).join('');
 
   const truth = Number.isFinite(trueMin) && trueMin >= lo && trueMin < hi
-    ? `<line x1="${x(trueMin)}" x2="${x(trueMin)}" y1="${T}" y2="${H - B}" stroke="var(--truth)" stroke-width="2" stroke-dasharray="5 4"/>
-       <text x="${x(trueMin) + 5}" y="${T + 12}" font-size="12" font-weight="600" fill="var(--truth)">gerçek saat</text>`
+    ? `<line x1="${x(trueMin)}" x2="${x(trueMin)}" y1="${T - 14}" y2="${H - B}" stroke="var(--truth)" stroke-width="1.5" stroke-dasharray="4 3"/>
+       <text x="${x(trueMin) + 5}" y="${T - 2}" class="tick" fill="var(--truth)">gerçek saat</text>`
     : '';
 
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Aday doğum saatlerinin olasılık dağılımı">
+    <defs><linearGradient id="distFill" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="var(--brass)" stop-opacity="0.38"/><stop offset="1" stop-color="var(--brass)" stop-opacity="0.02"/>
+    </linearGradient></defs>
     ${bands}
-    <path d="${d}" fill="color-mix(in srgb, var(--curve) 28%, transparent)" stroke="var(--curve)" stroke-width="1.5"/>
-    <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/>
-    ${ticks}${peaks}${truth}
+    <path d="${area}" fill="url(#distFill)"/>
+    <path d="${line}" fill="none" stroke="var(--brass)" stroke-width="1.4" stroke-linejoin="round"/>
+    <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line-strong)"/>
+    ${ticks}${marks}${truth}
   </svg>`;
 }
 
 function signOf(lon) {
   return SIGNS_TR[signIndex(lon)];
+}
+
+const ROMAN = ['I', 'II', 'III'];
+
+/** Total length of HPD segments, e.g. "9 sa 40 dk". */
+function spanText(segs) {
+  const m = segs.reduce((a, x) => a + (x.endMin - x.startMin), 0);
+  const h = Math.floor(m / 60);
+  return h ? `${h} sa${m % 60 ? ` ${m % 60} dk` : ''}` : `${m} dk`;
 }
 
 function renderResults(run, trueMin = undefined) {
@@ -528,22 +551,23 @@ function renderResults(run, trueMin = undefined) {
   const evLabel = (t) => EVENT_TYPES[t]?.label || t;
   const top = result.peaks;
   const total = top.reduce((a, p) => a + p.mass, 0) || 1;
+  const sel = run.sel || 0;
 
-  const cands = top.map((p, i) => `
-    <button type="button" class="cand${i === (run.sel || 0) ? ' best' : ''}" data-i="${i}">
-      <div class="rank">${['I', 'II', 'III'][i]}<span>${i === 0 ? 'En olası' : 'Aday'}</span></div>
-      <div class="time">${fmtClock(p.min)}</div>
-      <div class="bar-mini"><span style="width:${Math.round((100 * p.mass) / total)}%"></span></div>
-      <div class="meta"><span>${p.isDay ? 'Gündüz' : 'Gece'}</span><span>Yükselen ${esc(signOf(p.asc))}</span></div>
+  const tabs = top.map((p, i) => `
+    <button type="button" class="alt${i === sel ? ' on' : ''}" data-i="${i}" aria-pressed="${i === sel}">
+      <span class="alt-rank">${ROMAN[i]}</span>
+      <span class="alt-time">${fmtClock(p.min)}</span>
+      <span class="alt-share"><span style="width:${Math.round((100 * p.mass) / total)}%"></span></span>
+      <span class="alt-sub">ASC ${esc(signOf(p.asc))}</span>
     </button>`).join('');
 
+  const maxRatio = Math.max(1.5, ...result.perEvent.map((e) => (e.nullMean > 0 ? e.score / e.nullMean : 0)));
   const rows = result.perEvent.map((e, i) => {
     const ratio = e.nullMean > 0 ? e.score / e.nullMean : 0;
     const txt = run.texts?.[i];
     return `<tr>
-      <td>${esc(txt || evLabel(e.type))}${txt ? `<div class="muted small">${esc(evLabel(e.type))}</div>` : ''}</td>
-      <td>${esc(e.date)}</td>
-      <td class="num">${ratio.toFixed(2)}×</td>
+      <td><div class="ev-cell">${esc(txt || evLabel(e.type))}</div><div class="muted small">${esc(e.date)}${txt ? ` · ${esc(evLabel(e.type))}` : ''}</div></td>
+      <td class="num"><span class="effect"><span class="effect-bar${ratio >= 1.2 ? ' strong' : ''}" style="width:${Math.round((100 * Math.min(ratio, maxRatio)) / maxRatio)}%"></span></span>${ratio.toFixed(2)}×</td>
     </tr>`;
   }).join('');
 
@@ -554,7 +578,7 @@ function renderResults(run, trueMin = undefined) {
   if (hasTruth && Number.isFinite(trueMin) && scoreAgainstTruth(input, result, trueMin).outsideWindow) {
     truthBlock = `<div class="truth">
       <h3>Gerçek saat ${fmtClock(trueMin)}</h3>
-      <p>Gerçek saat arama aralığının dışında kaldı. “Saatimi hiç bilmiyorum” seçeneğiyle tekrar dene.</p>
+      <p>Gerçek saat arama aralığının dışında kaldı. “Saatimi bilmiyorum” seçeneğiyle tekrar dene.</p>
     </div>`;
   } else if (hasTruth && Number.isFinite(trueMin)) {
     const s = scoreAgainstTruth(input, result, trueMin);
@@ -576,60 +600,72 @@ function renderResults(run, trueMin = undefined) {
   }
 
   el.innerHTML = `
-    <section class="top3">
-      <h2>En olası 3 saat</h2>
-      <div class="cands">${cands}</div>
-      <p class="caveat">Bu bir tahmin; yöntemin doğruluğu kanıtlanmış değil.</p>
+    <section class="verdict-card top3" aria-live="polite">
+      <div class="v-label" id="vLabel"></div>
+      <div class="v-time" id="vTime"></div>
+      <div class="v-sub" id="vSub"></div>
+      <dl class="v-chart" id="vChart"></dl>
+      <div class="alts" role="group" aria-label="Adaylar">${tabs}</div>
     </section>
+
+    <figure class="dist">
+      <figcaption><span>Günün saatlerine göre olasılık</span><span class="muted">${esc(tzText)}</span></figcaption>
+      <div id="distSvg">${chartSvg(result, trueMin, sel)}</div>
+      <div class="legend"><span><span class="swatch" style="background:var(--day)"></span>Gündüz</span><span><span class="swatch line"></span>Olasılık</span></div>
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Gündüz doğumu</div><div class="v">${pct(result.pDay)}</div></div>
+      <div class="stat"><div class="k">%80 aralık</div><div class="v">${spanText(result.hpd80)}</div><div class="s">${result.hpd80.length} ayrı parça</div></div>
+      <div class="stat"><div class="k">Rastgeleye göre</div><div class="v">${result.supported ? 'Güçlü' : 'Fark yok'}</div><div class="s">p = ${result.pValue.toFixed(2)}</div></div>
+    </div>
+
+    <p class="caveat">Bu bir tahmin; yöntemin doğruluğu kanıtlanmış değil. Aralıklar yalnızca model doğruysa anlamlıdır.</p>
 
     <div class="refine">
       <button type="button" class="btn add" id="refAdd">+ Yeni bilgi ekle ve yeniden hesapla</button>
-      <p class="hint">Ne kadar çok olay, o kadar iyi.</p>
     </div>
 
     ${truthBlock}
 
-    <details class="card more">
-      <summary>Ayrıntılar</summary>
-      <div class="chart-card">
-        ${chartSvg(result, trueMin)}
-        <div class="legend">
-          <span><span class="swatch" style="background:var(--day)"></span>Gündüz</span>
-          <span><span class="swatch" style="background:var(--night)"></span>Gece</span>
-          <span>UTC ${esc(tzText)}</span>
-        </div>
-      </div>
-      <div class="stats">
-        <div class="stat"><div class="k">Gündüz doğumu</div><div class="v">${pct(result.pDay)}</div></div>
-        <div class="stat"><div class="k">%80 aralık</div><div class="v sm">${segText(result.hpd80)}</div></div>
-        <div class="stat"><div class="k">Rastgele tarihlere göre</div><div class="v sm">${result.supported ? 'daha güçlü' : 'ayırt edilemedi'} (p = ${result.pValue.toFixed(2)})</div></div>
-      </div>
-      <table>
-        <thead><tr><th>Olay</th><th>Tarih</th><th class="num">Etki</th></tr></thead>
+    <details class="more">
+      <summary>Olayların katkısı</summary>
+      <table class="effects">
+        <thead><tr><th>Olay</th><th class="num">Etki</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <p class="hint">Etki: olayın 1. saate verdiği puanın, rastgele bir tarihe göre katı. 1'e yakınsa ayırt edici değil.
-        Kare/karşıtlık açıları yüzünden 6–12 saat arayla birden çok tepe görmek normaldir.</p>
+      <p class="hint">Etki: olayın seçili saate verdiği puanın, aynı olayın rastgele tarihlerdeki ortalamasına oranı. 1'e yakınsa ayırt edici değil.
+        Kare ve karşıtlık açıları yüzünden 6–12 saat arayla birden çok tepe görmek normaldir.</p>
       <p class="muted small">Model ${esc(MODEL_VERSION)} · ${result.grid.length} aday · ${PARAMS.gridStepMin} dk adım · ${result.replicates} rastgele tekrar</p>
     </details>
   `;
   $('results').hidden = false;
 
-  const showCand = (i, speakIt) => {
+  const showCand = (i) => {
     run.sel = i;
-    el.querySelectorAll('.cand').forEach((c) => c.classList.toggle('best', Number(c.dataset.i) === i));
-    const chart = candidateChart(input, top[i]);
-    const n = scene.showChart(chart);
-    return n;
+    const p = top[i];
+    const chart = candidateChart(input, p);
+    scene.showChart(chart);
+    $('vLabel').textContent = i === 0 ? 'En olası doğum saati' : `${ROMAN[i]}. aday`;
+    $('vTime').textContent = fmtClock(p.min);
+    $('vSub').textContent = `${p.isDay ? 'Gündüz' : 'Gece'} doğumu · ±20 dakikada olasılık ${pct(p.mass)}`;
+    const row = (k, lon) => `<div><dt>${k}</dt><dd>${esc(formatLon(lon))}</dd></div>`;
+    $('vChart').innerHTML = row('Yükselen', chart.asc) + row('Tepe (MC)', chart.mc) + row('Güneş', chart.planets.Sun) + row('Ay', chart.planets.Moon);
+    el.querySelectorAll('.alt').forEach((b) => {
+      const on = Number(b.dataset.i) === i;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    $('distSvg').innerHTML = chartSvg(result, trueMin, i);
   };
-  el.querySelectorAll('.cand').forEach((c) => c.addEventListener('click', () => showCand(Number(c.dataset.i), false)));
+  el.querySelectorAll('.alt').forEach((b) => b.addEventListener('click', () => showCand(Number(b.dataset.i))));
+  showCand(sel);
   if (trueMin === undefined) {
-    run.sel = 0;
+    $('notesCard').classList.add('done');
     el.querySelector('.top3').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
   $('refAdd').addEventListener('click', () => openEventDialog(-1, { rerun: true }));
-
   $('revealTruth')?.addEventListener('click', () => {
     const [h, m] = $('trueTime').value.split(':').map(Number);
     renderResults(run, h * 60 + m);
@@ -668,6 +704,9 @@ applyState(saved || {});
 syncScene();
 
 $('form').addEventListener('submit', run);
+$('notesCard').querySelector('.notes-head').addEventListener('click', () => {
+  if ($('notesCard').classList.contains('done')) $('notesCard').classList.toggle('open');
+});
 $('form').addEventListener('input', () => { updateTzInfo(); save(); syncScene(); });
 $('form').addEventListener('change', () => { updateTzInfo(); save(); syncScene(); });
 $('addEvent').addEventListener('click', () => openEventDialog());
