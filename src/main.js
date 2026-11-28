@@ -431,7 +431,13 @@ function run(e) {
       worker = null;
       if (data.type === 'error') reject(new Error(data.message)); else resolve(data.result);
     };
-    worker.onerror = (err) => reject(err);
+    // A worker that fails to load (e.g. the page was opened before a new
+    // version was deployed and its hashed worker file is gone) gives an
+    // ErrorEvent with no message.
+    worker.onerror = (ev) => {
+      ev.preventDefault?.();
+      reject(new Error(ev.message || ''));
+    };
   });
   worker.postMessage(input);
 
@@ -454,7 +460,13 @@ function run(e) {
     setRunning(false);
     scene.setScan(null);
     $('notesCard').classList.remove('live');
-    $('error').textContent = err.message ? `Hesap yapılamadı: ${err.message}` : 'Beklenmeyen hata.';
+    if (err.message) {
+      $('error').textContent = `Hesap yapılamadı: ${err.message}`;
+    } else {
+      $('error').innerHTML = 'Hesap başlatılamadı. Uygulamanın yeni sürümü yayınlanmış olabilir: '
+        + '<a href="#" id="reloadPage">sayfayı yenileyip</a> tekrar deneyin. Girdiğin bilgiler kayıtlı kalır.';
+      $('reloadPage').addEventListener('click', (ev) => { ev.preventDefault(); location.reload(); });
+    }
   });
 }
 
