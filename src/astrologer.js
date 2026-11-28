@@ -75,6 +75,7 @@ export function eventReading(ev, birthDate, natal) {
     const sl = bodyLongitude('Saturn', date);
     return {
       lon: sl,
+      hit: false,
       text: `${year}: Bu tarihte Güneşine yakın büyük bir transit yok. İpucu, doğum saatine bağlı açılarda gizli olabilir.`,
     };
   }
@@ -83,7 +84,7 @@ export function eventReading(ev, birthDate, natal) {
   else if (best.a === 0) what = `${PLANET_TR[best.tp]} ${NATAL_DAT[best.np]} kavuşuyordu`;
   else if (best.a === 90) what = `${PLANET_TR[best.tp]} ${NATAL_DAT[best.np]} kare açı yapıyordu`;
   else what = `${PLANET_TR[best.tp]} ${NATAL_DAT[best.np]} karşıt duruyordu`;
-  return { lon: best.tl, text: `${year}: ${what} (${best.orb.toFixed(1)}° yakınlıkta).` };
+  return { lon: best.tl, hit: true, text: `${year}: ${what} (${best.orb.toFixed(1)}° yakınlıkta).` };
 }
 
 export function resultReading(peak, chart, aspectCount) {

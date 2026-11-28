@@ -28,80 +28,87 @@ function placeYear() {
 placeYear();
 window.addEventListener('resize', placeYear);
 
-const typingQueue = [];
-let typing = false;
-function say(lines, { instant = false } = {}) {
-  for (const l of [].concat(lines)) typingQueue.push({ text: l, instant });
-  if (!typing) nextLine();
+// ---------- observation notes (typed out during the calculation) ----------
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let notesToken = 0;
+
+function clearNotes() {
+  notesToken++;
+  $('notesBody').innerHTML = '';
 }
-function nextLine() {
-  const item = typingQueue.shift();
-  if (!item) { typing = false; return; }
-  typing = true;
-  const box = $('oracleMsgs');
-  const p = document.createElement('p');
-  box.append(p);
-  while (box.children.length > 4) box.firstElementChild.remove();
-  [...box.children].forEach((c, i, arr) => c.classList.toggle('old', i < arr.length - 1));
-  const fast = item.instant || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (fast) { p.textContent = item.text; setTimeout(nextLine, 50); return; }
-  let i = 0;
-  const step = () => {
-    i += Math.max(1, Math.round(item.text.length / 60));
-    p.textContent = item.text.slice(0, i);
-    if (i < item.text.length) setTimeout(step, 18);
-    else setTimeout(nextLine, 350);
-  };
-  step();
+
+/** Type lines one after another into the notes card; resolves when done. */
+function typeNotes(lines) {
+  const token = notesToken;
+  const box = $('notesBody');
+  return new Promise((resolve) => {
+    let k = 0;
+    const nextLine = () => {
+      if (token !== notesToken) return resolve(false);
+      if (k >= lines.length) return resolve(true);
+      const text = lines[k++];
+      const p = document.createElement('p');
+      box.append(p);
+      p.scrollIntoView({ block: 'nearest' }); // keep the line being written in view
+      if (reducedMotion) { p.textContent = text; nextLine(); return; }
+      p.classList.add('typing');
+      let i = 0;
+      const step = () => {
+        if (token !== notesToken) return resolve(false);
+        i += Math.max(2, Math.round(text.length / 45));
+        p.textContent = text.slice(0, i);
+        if (i < text.length) setTimeout(step, 16);
+        else { p.classList.remove('typing'); setTimeout(nextLine, 220); }
+      };
+      step();
+    };
+    nextLine();
+  });
 }
+
+// ---------- scene sync (silent while the user types) ----------
 
 let natal = null;
-let spokenBirth = '';
-let spokenCity = '';
+let syncedBirth = '';
 const eventCache = new Map();
-const spokenEvents = new Set();
 
-function syncScene({ speak = true } = {}) {
+function eventInfo(e) {
+  const key = `${e.date}|${e.type}`;
+  if (!eventCache.has(key)) eventCache.set(key, eventReading(e, syncedBirth, natal));
+  return { key, ...eventCache.get(key) };
+}
+
+function syncScene() {
   const date = $('birthDate').value;
   const y = Number(date.slice(0, 4));
   if (/^\d{4}-\d{2}-\d{2}$/.test(date) && y >= 1800 && y <= 2100) {
-    if (date !== spokenBirth) {
+    if (date !== syncedBirth) {
       const r = birthReading(date);
       natal = r.planets;
       scene.setBirth(y, r.planets);
-      if (speak) say(r.lines);
-      spokenBirth = date;
+      syncedBirth = date;
       eventCache.clear();
     }
-  } else if (spokenBirth) {
-    spokenBirth = '';
+  } else if (syncedBirth) {
+    syncedBirth = '';
     natal = null;
     scene.clearBirth();
   }
 
   const p = place();
   if (p && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
-    const key = `${p.lat},${p.lon}`;
     scene.setCity({ lat: p.lat, lon: p.lon, name: `${p.name.toLocaleUpperCase('tr')}  ${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? 'K' : 'G'} ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? 'D' : 'B'}` });
-    if (key !== spokenCity && speak && $('city').value !== 'manual') say(cityReading(p));
-    spokenCity = key;
   } else {
     scene.setCity(null);
-    spokenCity = '';
   }
 
   const list = [];
   if (natal) {
-    for (const e of readEvents()) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || e.date <= spokenBirth || !(e.type || e.text)) continue;
-      const key = `${e.date}|${e.type}`;
-      if (!eventCache.has(key)) eventCache.set(key, eventReading(e, spokenBirth, natal));
-      const r = eventCache.get(key);
-      list.push({ key, lon: r.lon, label: e.date.slice(0, 4) });
-      if (!spokenEvents.has(key)) {
-        spokenEvents.add(key);
-        if (speak) say(r.text);
-      }
+    for (const e of events) {
+      if (e.date <= syncedBirth) continue;
+      const info = eventInfo(e);
+      list.push({ key: info.key, lon: info.lon, label: e.date.slice(0, 4) });
     }
   }
   scene.setEvents(list);
@@ -136,66 +143,96 @@ function fillCitySelect() {
   sel.append(new Option('Diğer yer — koordinatı elle gireceğim', 'manual'));
 }
 
-const EXAMPLES = [
-  'ör. Evlendim',
-  'ör. En yakın arkadaşımla aramız bozuldu',
-  'ör. Babamı kaybettim',
-  'ör. İstanbul’a taşındım',
-  'ör. İşten çıkarıldım',
-  'ör. Üniversiteden mezun oldum',
-  'ör. Trafik kazası geçirdim',
-];
+// ---------- events: list + "add info" dialog ----------
 
-function setBadge(node) {
-  const badge = node.querySelector('.ev-badge');
-  const text = node.querySelector('.ev-text').value.trim();
-  const type = node.querySelector('.ev-type').value;
-  node.classList.toggle('needs-type', !!text && !type);
-  if (!text) badge.textContent = type ? 'Tür:' : '';
-  else if (!type) badge.textContent = 'Türünü anlayamadık, seç:';
-  else badge.textContent = node.dataset.manual ? 'Tür:' : 'Anladığımız:';
+let events = [];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function fmtEventDate(e) {
+  const [y, m, d] = e.date.split('-');
+  if (e.precision === 'year') return y;
+  if (e.precision === 'month') return `${m}.${y}`;
+  return `${d}.${m}.${y}`;
 }
 
-function addEventRow(ev = {}) {
-  const node = $('eventRow').content.firstElementChild.cloneNode(true);
-  const text = node.querySelector('.ev-text');
-  const type = node.querySelector('.ev-type');
-  type.append(new Option('Tür seçin…', ''));
-  for (const [k, v] of Object.entries(EVENT_TYPES)) type.append(new Option(v.label, k));
-  const prec = node.querySelector('.ev-prec');
-  for (const [k, v] of Object.entries(PRECISION)) prec.append(new Option(v.label, k));
-  text.placeholder = EXAMPLES[$('events').children.length % EXAMPLES.length];
-  text.value = ev.text || '';
-  type.value = ev.type || '';
-  if (ev.type && ev.text && classifyEvent(ev.text) !== ev.type) node.dataset.manual = '1';
-  if (ev.type && !ev.text) node.dataset.manual = '1';
-  node.querySelector('.ev-date').value = ev.date || '';
-  prec.value = ev.precision || 'day';
-  text.addEventListener('input', () => {
-    if (!node.dataset.manual) type.value = classifyEvent(text.value) || '';
-    setBadge(node);
-  });
-  type.addEventListener('change', () => {
-    node.dataset.manual = type.value ? '1' : '';
-    setBadge(node);
-  });
-  node.querySelector('.ev-del').addEventListener('click', () => {
-    node.remove();
+function renderEvents() {
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  $('events').innerHTML = events.map((e, i) => `
+    <li class="ev-item">
+      <button type="button" class="ev-main" data-i="${i}">
+        <span class="ev-title">${esc(e.text || EVENT_TYPES[e.type]?.label || '')}</span>
+        <span class="ev-meta">${esc(fmtEventDate(e))} · ${esc(EVENT_TYPES[e.type]?.label || '')}</span>
+      </button>
+      <button type="button" class="icon-btn ev-del" data-i="${i}" aria-label="Olayı sil" title="Sil">×</button>
+    </li>`).join('');
+  $('evEmpty').hidden = events.length > 0;
+  $('events').querySelectorAll('.ev-main').forEach((b) => b.addEventListener('click', () => openEventDialog(Number(b.dataset.i))));
+  $('events').querySelectorAll('.ev-del').forEach((b) => b.addEventListener('click', () => {
+    events.splice(Number(b.dataset.i), 1);
+    renderEvents();
     save();
     syncScene();
-  });
-  setBadge(node);
-  $('events').append(node);
-  return node;
+  }));
+}
+
+const dlg = $('evDialog');
+let editIndex = -1;
+let typeManual = false;
+let rerunAfterSave = false;
+
+function fillDialogSelects() {
+  const t = $('dType');
+  t.append(new Option('Tür seçin…', ''));
+  for (const [k, v] of Object.entries(EVENT_TYPES)) t.append(new Option(v.label, k));
+  const p = $('dPrec');
+  for (const [k, v] of Object.entries(PRECISION)) p.append(new Option(v.label, k));
+}
+
+function dialogBadge() {
+  const text = $('dText').value.trim();
+  const type = $('dType').value;
+  $('dBadge').textContent = !text && !type ? 'Tür' : !type ? 'Türünü anlayamadık, seç' : typeManual ? 'Tür' : 'Anladığımız';
+  $('dType').classList.toggle('needs', !!text && !type);
+}
+
+function openEventDialog(index = -1, { rerun = false } = {}) {
+  editIndex = index;
+  rerunAfterSave = rerun;
+  const e = index >= 0 ? events[index] : { text: '', type: '', date: '', precision: 'day' };
+  $('evDialogTitle').textContent = index >= 0 ? 'Bilgiyi düzenle' : 'Yeni bilgi';
+  $('dSave').textContent = index >= 0 ? 'Kaydet' : rerun ? 'Ekle ve yeniden hesapla' : 'Ekle';
+  $('dDelete').hidden = index < 0;
+  $('dText').value = e.text || '';
+  $('dType').value = e.type || '';
+  $('dDate').value = e.date || '';
+  $('dPrec').value = e.precision || 'day';
+  typeManual = !!(e.type && (!e.text || classifyEvent(e.text) !== e.type));
+  $('dError').textContent = '';
+  dialogBadge();
+  dlg.showModal();
+  if (!matchMedia('(pointer: coarse)').matches) $('dText').focus();
+}
+
+function saveEventFromDialog(ev) {
+  ev.preventDefault();
+  const e = { text: $('dText').value.trim(), type: $('dType').value, date: $('dDate').value, precision: $('dPrec').value };
+  const errs = [];
+  if (!e.text && !e.type) errs.push('Ne olduğunu yaz.');
+  else if (!e.type) errs.push('Bir tür seç.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) errs.push('Tarih gir.');
+  else if ($('birthDate').value && e.date <= $('birthDate').value) errs.push('Olay doğumdan sonra olmalı.');
+  $('dError').textContent = errs.join(' ');
+  if (errs.length) return;
+  if (editIndex >= 0) events[editIndex] = e; else events.push(e);
+  dlg.close();
+  renderEvents();
+  save();
+  syncScene();
+  if (rerunAfterSave) $('form').requestSubmit();
 }
 
 function readEvents() {
-  return [...$('events').querySelectorAll('.event')].map((row) => ({
-    text: row.querySelector('.ev-text').value.trim(),
-    type: row.querySelector('.ev-type').value,
-    date: row.querySelector('.ev-date').value,
-    precision: row.querySelector('.ev-prec').value,
-  }));
+  return events.slice();
 }
 
 function place() {
@@ -291,9 +328,9 @@ function applyState(s) {
   $('testCard').open = !!s.testMode;
   $('trueTime').value = s.trueTime || '';
   $('timeSource').value = s.timeSource || 'hastane kaydı';
-  $('events').innerHTML = '';
-  const evs = s.events && s.events.length ? s.events : [{}, {}, {}];
-  for (const e of evs) addEventRow(e);
+  events = (s.events || []).filter((e) => e && e.type && /^\d{4}-\d{2}-\d{2}$/.test(e.date || ''))
+    .map((e) => ({ text: e.text || '', type: e.type, date: e.date, precision: e.precision || 'day' }));
+  renderEvents();
   updateTzInfo();
 }
 
@@ -325,11 +362,7 @@ function buildInput() {
   if (!p) errors.push('Doğum yerini seçin.');
   const tz = p ? tzSpec(p) : null;
   if (p && !tz) errors.push('Saat dilimi belirlenemedi; sabit UTC farkı girin.');
-  const all = readEvents().filter((e) => e.text || e.type || e.date);
-  for (const e of all) {
-    if (e.text && !e.type) errors.push(`“${e.text}” için bir tür seç.`);
-    if ((e.text || e.type) && !e.date) errors.push(`“${e.text || EVENT_TYPES[e.type]?.label}” için tarih gir.`);
-  }
+  const all = readEvents();
   // The engine only sees type/date/precision; free text stays in this browser.
   const events = all.map(({ type, date, precision }) => ({ type, date, precision }));
   const input = {
@@ -340,55 +373,92 @@ function buildInput() {
   return { input, errors, placeName: p?.name, texts: all.map((e) => e.text) };
 }
 
+function notesFor(input, placeName) {
+  const lines = [...birthReading(input.birthDate).lines];
+  if (placeName && $('city').value !== 'manual') lines.push(...cityReading({ name: placeName, lat: input.lat }));
+  const quiet = [];
+  for (const e of events) {
+    if (!natal || e.date <= syncedBirth) continue;
+    const info = eventInfo(e);
+    if (info.hit) lines.push(info.text); else quiet.push(e.date.slice(0, 4));
+  }
+  if (quiet.length) {
+    const yrs = quiet.length > 1 ? `${quiet.slice(0, -1).join(', ')} ve ${quiet[quiet.length - 1]}` : quiet[0];
+    lines.push(`${yrs}: Güneşine yakın büyük bir transit yok; bu olayların ipucu doğum saatine bağlı açılarda olabilir.`);
+  }
+  const n = Math.round((input.window.endMin - input.window.startMin) / PARAMS.gridStepMin);
+  lines.push(`Günün ${n} anını tek tek deniyorum; her biri için gökyüzünü yeniden kuruyorum…`);
+  lines.push(`Her olayı ${PARAMS.nullReplicates} kez rastgele tarihlerle karşılaştırıyorum…`);
+  return lines;
+}
+
+function setRunning(on) {
+  $('run').disabled = on;
+  $('run').textContent = on ? 'Hesaplanıyor…' : 'Doğum saatini hesapla';
+  $('progress').hidden = !on;
+  if (on) $('bar').style.width = '0%';
+}
+
 function run(e) {
   e.preventDefault();
   const { input, errors, placeName, texts } = buildInput();
   $('error').textContent = errors.join(' ');
   if (errors.length) return;
+  syncScene();
 
   if (worker) worker.terminate();
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-  $('run').disabled = true;
-  $('run').textContent = 'Hesaplanıyor…';
-  $('progress').hidden = false;
-  $('bar').style.width = '0%';
-  $('results').hidden = true;
+  setRunning(true);
   scene.showChart(null);
   scene.setScan(0);
-  say('Günün her dört dakikasını tek tek deniyorum; her biri için gökyüzünü yeniden kuruyorum…');
 
-  worker.onmessage = ({ data }) => {
-    if (data.type === 'progress') {
-      $('bar').style.width = `${Math.round(data.f * 100)}%`;
-      scene.setScan(data.f);
-      return;
-    }
-    $('run').disabled = false;
-    $('run').textContent = 'Doğum saatini hesapla';
-    $('progress').hidden = true;
-    scene.setScan(null);
-    worker.terminate();
-    worker = null;
-    if (data.type === 'error') {
-      $('error').textContent = data.message;
-      return;
-    }
-    lastRun = { input, texts, result: data.result, placeName, state: collectState() };
-    renderResults(lastRun);
-  };
-  worker.onerror = (err) => {
-    $('run').disabled = false;
-    $('run').textContent = 'Doğum saatini hesapla';
-    $('progress').hidden = true;
-    scene.setScan(null);
-    $('error').textContent = `Beklenmeyen hata: ${err.message}`;
-  };
+  clearNotes();
+  $('resultBody').innerHTML = '';
+  $('notesCard').classList.add('live');
+  $('results').hidden = false;
+  $('results').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  const typed = typeNotes(notesFor(input, placeName));
+
+  const computed = new Promise((resolve, reject) => {
+    worker.onmessage = ({ data }) => {
+      if (data.type === 'progress') {
+        $('bar').style.width = `${Math.round(data.f * 100)}%`;
+        scene.setScan(data.f);
+        return;
+      }
+      worker.terminate();
+      worker = null;
+      if (data.type === 'error') reject(new Error(data.message)); else resolve(data.result);
+    };
+    worker.onerror = (err) => reject(err);
+  });
   worker.postMessage(input);
+
+  const token = notesToken;
+  Promise.all([computed, typed]).then(([result]) => {
+    if (token !== notesToken) return;
+    setRunning(false);
+    scene.setScan(null);
+    lastRun = { input, texts, result, placeName, state: collectState() };
+    // Draw the chart of the best candidate, write the conclusion, then reveal the top 3.
+    const top = result.peaks[0];
+    const chart = candidateChart(input, top);
+    const n = scene.showChart(chart);
+    return typeNotes(resultReading({ label: fmtClock(top.min) }, chart, n)).then((ok) => {
+      if (!ok || token !== notesToken) return;
+      $('notesCard').classList.remove('live');
+      renderResults(lastRun);
+    });
+  }).catch((err) => {
+    setRunning(false);
+    scene.setScan(null);
+    $('notesCard').classList.remove('live');
+    $('error').textContent = err.message ? `Hesap yapılamadı: ${err.message}` : 'Beklenmeyen hata.';
+  });
 }
 
 // ---------- results ----------
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (x, d = 0) => `%${(100 * x).toFixed(d)}`;
 const segText = (segs) => (segs.length
   ? segs.slice(0, 6).map((s) => `${fmtClock(s.startMin)}–${fmtClock(s.endMin)}`).join(', ') + (segs.length > 6 ? ` ve ${segs.length - 6} parça daha` : '')
@@ -454,7 +524,7 @@ function signOf(lon) {
 
 function renderResults(run, trueMin = undefined) {
   const { input, result } = run;
-  const el = $('results');
+  const el = $('resultBody');
   const evLabel = (t) => EVENT_TYPES[t]?.label || t;
   const top = result.peaks;
   const total = top.reduce((a, p) => a + p.mass, 0) || 1;
@@ -505,8 +575,6 @@ function renderResults(run, trueMin = undefined) {
     </div>`;
   }
 
-  const precOpts = Object.entries(PRECISION).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
-
   el.innerHTML = `
     <section class="top3">
       <h2>En olası 3 saat</h2>
@@ -514,21 +582,10 @@ function renderResults(run, trueMin = undefined) {
       <p class="caveat">Bu bir tahmin; yöntemin doğruluğu kanıtlanmış değil.</p>
     </section>
 
-    <section class="card refine">
-      <h2>Sonucu netleştir</h2>
-      <p class="hint">Aklına gelen başka bir olayı kendi cümlenle yaz. Ne kadar çok olay, o kadar iyi.</p>
-      <div class="refine-row">
-        <input type="text" id="refText" maxlength="140" placeholder="ör. En sevdiğim arkadaşımı kaybettim, aramız bozuldu" />
-        <input type="date" id="refDate" aria-label="Ne zaman?" />
-        <select id="refPrec" aria-label="Tarih kesinliği">${precOpts}</select>
-      </div>
-      <div class="refine-foot">
-        <span class="ev-badge" id="refBadge"></span>
-        <select id="refType" aria-label="Olay türü"><option value="">Tür seçin…</option>${Object.entries(EVENT_TYPES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select>
-        <button type="button" class="btn primary sm" id="refGo">Ekle ve yeniden hesapla</button>
-      </div>
-      <p class="error" id="refError"></p>
-    </section>
+    <div class="refine">
+      <button type="button" class="btn add" id="refAdd">+ Yeni bilgi ekle ve yeniden hesapla</button>
+      <p class="hint">Ne kadar çok olay, o kadar iyi.</p>
+    </div>
 
     ${truthBlock}
 
@@ -556,53 +613,28 @@ function renderResults(run, trueMin = undefined) {
       <p class="muted small">Model ${esc(MODEL_VERSION)} · ${result.grid.length} aday · ${PARAMS.gridStepMin} dk adım · ${result.replicates} rastgele tekrar</p>
     </details>
   `;
-  el.hidden = false;
+  $('results').hidden = false;
 
   const showCand = (i, speakIt) => {
     run.sel = i;
     el.querySelectorAll('.cand').forEach((c) => c.classList.toggle('best', Number(c.dataset.i) === i));
     const chart = candidateChart(input, top[i]);
     const n = scene.showChart(chart);
-    if (speakIt) say(resultReading({ label: fmtClock(top[i].min) }, chart, n));
+    return n;
   };
   el.querySelectorAll('.cand').forEach((c) => c.addEventListener('click', () => showCand(Number(c.dataset.i), false)));
-  if (trueMin === undefined) showCand(0, true);
+  if (trueMin === undefined) {
+    run.sel = 0;
+    el.querySelector('.top3').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }
 
-  const refText = $('refText');
-  const refType = $('refType');
-  let refManual = false;
-  const refBadge = () => {
-    const t = refText.value.trim();
-    $('refBadge').textContent = !t ? '' : !refType.value ? 'Türünü anlayamadık, seç:' : refManual ? 'Tür:' : 'Anladığımız:';
-  };
-  refText.addEventListener('input', () => {
-    if (!refManual) refType.value = classifyEvent(refText.value) || '';
-    refBadge();
-  });
-  refType.addEventListener('change', () => { refManual = !!refType.value; refBadge(); });
-  $('refGo').addEventListener('click', () => {
-    const ev = { text: refText.value.trim(), type: refType.value, date: $('refDate').value, precision: $('refPrec').value };
-    const errs = [];
-    if (!ev.text && !ev.type) errs.push('Ne olduğunu yaz.');
-    else if (!ev.type) errs.push('Bir tür seç.');
-    if (!ev.date) errs.push('Tarih gir.');
-    $('refError').textContent = errs.join(' ');
-    if (errs.length) return;
-    // Replace an empty row if there is one, otherwise append.
-    const empty = [...$('events').querySelectorAll('.event')].find((r) => !r.querySelector('.ev-text').value && !r.querySelector('.ev-date').value);
-    if (empty) empty.remove();
-    addEventRow(ev);
-    save();
-    syncScene();
-    $('form').requestSubmit();
-  });
+  $('refAdd').addEventListener('click', () => openEventDialog(-1, { rerun: true }));
 
   $('revealTruth')?.addEventListener('click', () => {
     const [h, m] = $('trueTime').value.split(':').map(Number);
     renderResults(run, h * 60 + m);
   });
   $('downloadCase')?.addEventListener('click', () => downloadCase(run, trueMin));
-  if (trueMin === undefined) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function downloadCase(run, trueMin) {
@@ -630,18 +662,31 @@ function downloadCase(run, trueMin) {
 // ---------- wire up ----------
 
 fillCitySelect();
+fillDialogSelects();
 const saved = load();
 applyState(saved || {});
-for (const e of readEvents()) if (e.date) spokenEvents.add(`${e.date}|${e.type}`);
-syncScene({ speak: false });
-say(saved && saved.birthDate
-  ? 'Önceki girişlerin yüklendi. Gökyüzü kaldığın yerden kuruldu.'
-  : 'Doğum tarihini ve yerini gir; gökyüzünü o güne göre kuracağım.');
+syncScene();
 
 $('form').addEventListener('submit', run);
 $('form').addEventListener('input', () => { updateTzInfo(); save(); syncScene(); });
 $('form').addEventListener('change', () => { updateTzInfo(); save(); syncScene(); });
-$('addEvent').addEventListener('click', () => { addEventRow(); save(); });
+$('addEvent').addEventListener('click', () => openEventDialog());
+$('evForm').addEventListener('submit', saveEventFromDialog);
+$('dCancel').addEventListener('click', () => dlg.close());
+$('dClose').addEventListener('click', () => dlg.close());
+$('dDelete').addEventListener('click', () => {
+  if (editIndex >= 0) events.splice(editIndex, 1);
+  dlg.close();
+  renderEvents();
+  save();
+  syncScene();
+});
+$('dText').addEventListener('input', () => {
+  if (!typeManual) $('dType').value = classifyEvent($('dText').value) || '';
+  dialogBadge();
+});
+$('dType').addEventListener('change', () => { typeManual = !!$('dType').value; dialogBadge(); });
+dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
 $('loadDemo').addEventListener('click', () => {
   applyState(DEMO);
   save();
@@ -653,8 +698,8 @@ $('clearAll').addEventListener('click', () => {
   if (!confirm('Formdaki tüm bilgiler silinsin mi?')) return;
   localStorage.removeItem(STORE_KEY);
   applyState({});
+  clearNotes();
   $('results').hidden = true;
-  spokenEvents.clear();
   scene.showChart(null);
   syncScene();
   $('demoNote').hidden = true;

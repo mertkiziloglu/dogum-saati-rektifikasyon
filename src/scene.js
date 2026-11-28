@@ -122,10 +122,10 @@ export function createScene(canvas, { onYear } = {}) {
       bandH = H;
     } else {
       // Mobile: the globe lives in a fixed band at the top; the form scrolls below it.
-      bandH = Math.round(H * 0.42);
+      bandH = Math.round(H * 0.34);
       cx = W / 2;
-      cy = bandH * 0.54;
-      R = Math.min(W * 0.2, bandH / 4.3);
+      cy = bandH * 0.56;
+      R = Math.min(W * 0.19, bandH / 3.9);
     }
   }
 

@@ -25,11 +25,6 @@
       </details>
     </header>
 
-    <div class="oracle" id="oracle" aria-live="polite">
-      <div class="oracle-head">Gözlem notları</div>
-      <div class="oracle-msgs" id="oracleMsgs"></div>
-    </div>
-
     <main>
     <form id="form" novalidate>
       <section class="card">
@@ -52,8 +47,8 @@
         </div>
 
         <div class="seg" role="radiogroup" aria-label="Doğum saati hakkında ne biliyorsun?">
-          <label><input type="radio" name="win" value="full" checked /><span>Saatimi hiç bilmiyorum</span></label>
-          <label><input type="radio" name="win" value="approx" /><span>Aşağı yukarı biliyorum</span></label>
+          <label><input type="radio" name="win" value="full" checked /><span>Saatimi bilmiyorum</span></label>
+          <label><input type="radio" name="win" value="approx" /><span>Yaklaşık biliyorum</span></label>
         </div>
         <div class="grid two" id="approxWrap" hidden>
           <label>Tahmini saat
@@ -90,10 +85,11 @@
 
       <section class="card">
         <h2><span class="step">II</span> Olaylar</h2>
-        <p class="hint">Kendi cümlelerinle yaz, türünü biz tahmin edelim. En az 3, ideal 5–10 olay.</p>
-        <div id="events" class="events"></div>
+        <p class="hint">Hayatındaki önemli olayları tek tek ekle. En az 3, ideal 5–10 olay.</p>
+        <ul id="events" class="ev-list"></ul>
+        <p class="ev-empty" id="evEmpty">Henüz olay eklenmedi.</p>
+        <button type="button" class="btn add" id="addEvent">+ Yeni bilgi ekle</button>
         <div class="row-actions">
-          <button type="button" class="btn ghost" id="addEvent">+ Olay ekle</button>
           <button type="button" class="btn link" id="loadDemo">Örnekle doldur</button>
           <button type="button" class="btn link danger" id="clearAll">Temizle</button>
         </div>
@@ -128,7 +124,13 @@
       </div>
     </form>
 
-    <section id="results" class="results" hidden aria-live="polite"></section>
+    <section id="results" class="results" hidden>
+      <div class="notes" id="notesCard" aria-live="polite">
+        <div class="notes-head">Gözlem notları</div>
+        <div class="notes-body" id="notesBody"></div>
+      </div>
+      <div id="resultBody"></div>
+    </section>
     </main>
 
   <footer class="site-footer">
@@ -142,18 +144,32 @@
   </footer>
   </div>
 
-  <template id="eventRow">
-    <div class="event">
-      <input type="text" class="ev-text" aria-label="Ne oldu?" maxlength="140" />
-      <input type="date" class="ev-date" aria-label="Ne zaman?" />
-      <select class="ev-prec" aria-label="Tarih kesinliği"></select>
-      <button type="button" class="icon-btn ev-del" aria-label="Olayı sil" title="Sil">×</button>
-      <div class="ev-typebar">
-        <span class="ev-badge" aria-hidden="true"></span>
-        <select class="ev-type" aria-label="Olay türü"></select>
+  <dialog id="evDialog" class="sheet" aria-labelledby="evDialogTitle">
+    <form method="dialog" id="evForm" novalidate>
+      <div class="sheet-head">
+        <h2 id="evDialogTitle">Yeni bilgi</h2>
+        <button type="button" class="icon-btn" id="dClose" aria-label="Kapat">×</button>
       </div>
-    </div>
-  </template>
+      <label>Ne oldu?
+        <input type="text" id="dText" maxlength="140" autocomplete="off" placeholder="ör. Kredi çektim, borçlandım" />
+      </label>
+      <div class="d-type"><span class="ev-badge" id="dBadge"></span><select id="dType" aria-label="Olay türü"></select></div>
+      <div class="grid two">
+        <label>Ne zaman?
+          <input type="date" id="dDate" />
+        </label>
+        <label>Tarih ne kadar kesin?
+          <select id="dPrec"></select>
+        </label>
+      </div>
+      <p class="error" id="dError"></p>
+      <div class="sheet-foot">
+        <button type="button" class="btn link danger" id="dDelete" hidden>Sil</button>
+        <button type="button" class="btn ghost" id="dCancel">Vazgeç</button>
+        <button type="submit" class="btn primary sm" id="dSave">Ekle</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="/src/main.js"></script>
 </body>
