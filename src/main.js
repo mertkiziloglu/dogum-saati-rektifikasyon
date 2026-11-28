@@ -23,7 +23,7 @@ const scene = createScene($('sky'), {
 function placeYear() {
   const { cx, cy, R } = scene.layout();
   yearEl.style.left = `${cx}px`;
-  yearEl.style.top = `${cy + R * 2.15}px`;
+  yearEl.style.top = `${Math.min(cy + R * 1.95, window.innerHeight - 56)}px`;
 }
 placeYear();
 window.addEventListener('resize', placeYear);

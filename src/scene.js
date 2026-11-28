@@ -70,7 +70,7 @@ export function createScene(canvas, { onYear } = {}) {
     return (maskBits[k >> 3] >> (k & 7)) & 1;
   };
   const dots = [];
-  const N = 7000;
+  const N = 16000;
   for (let i = 0; i < N; i++) {
     const y = 1 - (2 * (i + 0.5)) / N;
     const r = Math.sqrt(1 - y * y);
@@ -113,9 +113,11 @@ export function createScene(canvas, { onYear } = {}) {
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (W >= 900) {
-      cx = W * 0.7;
+      // Centre the globe in the space right of the form panel, leaving room for ring labels.
+      const left = Math.max(16, W * 0.05) + Math.min(480, W - 32) + 24;
+      cx = (left + W) / 2;
       cy = H * 0.5;
-      R = Math.min(W * 0.13, H * 0.2);
+      R = Math.min((W - left) / 4.5, H * 0.22);
     } else {
       cx = W / 2;
       cy = Math.min(H * 0.25, 230);
@@ -134,7 +136,78 @@ export function createScene(canvas, { onYear } = {}) {
     const st = Math.sin(S.tilt);
     const y2 = y * ct - z1 * st;
     const z2 = y * st + z1 * ct;
-    return [cx + x1 * R, cy - y2 * R, z2];
+    return [cx + x1 * R, cy - y2 * R, z2, x1, y2];
+  }
+
+  // Light comes from the upper left, slightly in front.
+  const LIGHT = (() => { const v = [-0.52, 0.42, 0.74]; const n = Math.hypot(...v); return v.map((c) => c / n); })();
+
+  /** True if a point (screen x,y + depth z in R units) is hidden behind the globe. */
+  function occluded(x, y, z) {
+    const dx = (x - cx) / R;
+    const dy = (y - cy) / R;
+    const d2 = dx * dx + dy * dy;
+    return d2 < 1 && z < Math.sqrt(1 - d2);
+  }
+
+  /** Straight 3D segment a->b (orthographic, so linear in screen + depth), split into visible / hidden paths. */
+  function line3(a, b, f = 1) {
+    const vis = new Path2D();
+    const hid = new Path2D();
+    const n = 48;
+    let prev = null;
+    for (let i = 0; i <= n * f; i++) {
+      const t = i / n;
+      const p = [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+      if (prev) {
+        const path = occluded((p[0] + prev[0]) / 2, (p[1] + prev[1]) / 2, (p[2] + prev[2]) / 2) ? hid : vis;
+        path.moveTo(prev[0], prev[1]);
+        path.lineTo(p[0], p[1]);
+      }
+      prev = p;
+    }
+    return { vis, hid };
+  }
+
+  // ---------- labels (placed last, never overlapping) ----------
+  let labels = [];
+  const widthCache = new Map();
+  function label(text, x, y, o) {
+    labels.push({ text, x, y, prio: 5, alpha: 1, size: 12, weight: 400, color: '#fff', anchors: [[0, 0]], force: false, symbol: false, ...o });
+  }
+  function flushLabels() {
+    labels.sort((a, b) => a.prio - b.prio);
+    const placed = [];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const l of labels) {
+      const font = `${l.weight} ${l.size}px ${l.symbol ? '"Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",serif' : 'ui-sans-serif, system-ui, sans-serif'}`;
+      ctx.font = font;
+      const key = font + l.text;
+      let w = widthCache.get(key);
+      if (w === undefined) { w = ctx.measureText(l.text).width; widthCache.set(key, w); }
+      const hw = w / 2 + 3;
+      const hh = l.size / 2 + 2;
+      let spot = null;
+      for (const [dx, dy] of l.anchors) {
+        const x = l.x + dx;
+        const y = l.y + dy;
+        if (x - hw < 2 || x + hw > W - 2 || y - hh < 2 || y + hh > H - 2) continue;
+        if (placed.some((r) => Math.abs(r.x - x) < r.hw + hw && Math.abs(r.y - y) < r.hh + hh)) continue;
+        spot = { x, y };
+        break;
+      }
+      if (!spot && l.force) spot = { x: l.x + l.anchors[0][0], y: l.y + l.anchors[0][1] };
+      if (!spot) continue;
+      placed.push({ x: spot.x, y: spot.y, hw, hh });
+      ctx.globalAlpha = l.alpha;
+      ctx.fillStyle = l.color;
+      if (l.halo) { ctx.shadowColor = 'rgba(5,4,20,0.9)'; ctx.shadowBlur = 6; }
+      ctx.fillText(l.text, spot.x, spot.y);
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+    labels = [];
   }
 
   // Ring: ecliptic longitude (deg) at radius k*R, height h*R above the ring plane.
@@ -219,9 +292,8 @@ export function createScene(canvas, { onYear } = {}) {
         ctx.stroke();
       }
       const [gx, gy, gz] = ringPoint(i * 30 + 15, k + 0.11);
-      if ((gz >= 0) === front) {
-        ctx.fillStyle = front ? 'rgba(230,225,255,0.9)' : 'rgba(230,225,255,0.3)';
-        ctx.fillText(GLYPHS[i], gx, gy);
+      if ((gz >= 0) === front && !(!front && occluded(gx, gy, gz))) {
+        label(GLYPHS[i], gx, gy, { prio: 0, force: true, symbol: true, size: Math.max(11, R * 0.12), color: '#e6e1ff', alpha: front ? 0.85 : 0.3 });
       }
     }
 
@@ -244,70 +316,141 @@ export function createScene(canvas, { onYear } = {}) {
   }
 
   function drawGlobe() {
-    // atmosphere (behind the body)
-    const atm = ctx.createRadialGradient(cx, cy, R * 0.98, cx, cy, R * 1.3);
-    atm.addColorStop(0, 'rgba(140,120,255,0.38)');
-    atm.addColorStop(1, 'rgba(140,120,255,0)');
-    ctx.fillStyle = atm;
+    const [L0, L1, L2] = LIGHT;
+    const disk = () => { ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); };
+
+    // outer atmosphere glow
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.45);
+    halo.addColorStop(0, 'rgba(110,160,255,0.42)');
+    halo.addColorStop(0.25, 'rgba(110,140,255,0.16)');
+    halo.addColorStop(1, 'rgba(110,140,255,0)');
+    ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.3, 0, TAU);
-    ctx.fill();
-    // body with a day/night terminator
-    const body = ctx.createRadialGradient(cx - R * 0.45, cy - R * 0.45, R * 0.05, cx, cy, R * 1.05);
-    body.addColorStop(0, '#3a3488');
-    body.addColorStop(0.55, '#16134a');
-    body.addColorStop(1, '#070620');
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, TAU);
+    ctx.arc(cx, cy, R * 1.45, 0, TAU);
     ctx.fill();
 
-    // dots (fade out as the globe becomes "lined")
-    const dotA = 1 - S.lined * 0.55;
-    const ds = Math.max(1.3, R / 90);
-    ctx.fillStyle = '#c9c0ff';
-    for (const [x, y, z] of dots) {
-      const [px, py, pz] = globePoint(x, y, z);
+    // ocean, lit from LIGHT
+    const lx = cx + L0 * R * 0.55;
+    const ly = cy - L1 * R * 0.55;
+    const ocean = ctx.createRadialGradient(lx, ly, R * 0.05, cx, cy, R * 1.02);
+    ocean.addColorStop(0, '#2c4fb0');
+    ocean.addColorStop(0.35, '#153079');
+    ocean.addColorStop(0.75, '#0a1640');
+    ocean.addColorStop(1, '#030616');
+    ctx.fillStyle = ocean;
+    disk();
+    ctx.fill();
+
+    ctx.save();
+    disk();
+    ctx.clip();
+
+    // land dots, Lambert-shaded
+    const dotA = 1 - S.lined * 0.5;
+    const ds = Math.max(1.05, R / 125);
+    const night = [];
+    for (let i = 0; i < dots.length; i++) {
+      const [px, py, pz, nx, ny] = globePoint(...dots[i]);
       if (pz < 0) continue;
-      ctx.globalAlpha = (0.25 + 0.75 * pz) * dotA;
-      ctx.fillRect(px - ds / 2, py - ds / 2, ds, ds);
+      const d = nx * L0 + ny * L1 + pz * L2;
+      const edge = Math.min(1, pz * 3.5);
+      if (d > 0) {
+        ctx.globalAlpha = (0.3 + 0.7 * d) * edge * dotA;
+        ctx.fillStyle = d > 0.55 ? '#e4eeff' : '#b9c9f5';
+        const sz = ds * (0.85 + 0.45 * d);
+        ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+      } else {
+        ctx.globalAlpha = 0.16 * edge * dotA;
+        ctx.fillStyle = '#7d8ac4';
+        ctx.fillRect(px - ds / 2, py - ds / 2, ds, ds);
+        if (i % 7 === 0) night.push([px, py, Math.min(1, -d * 4) * edge]);
+      }
     }
     ctx.globalAlpha = 1;
 
-    // graticule
-    const lineA = 0.12 + S.lined * 0.45;
-    const seg = (pts) => {
-      ctx.beginPath();
+    // coastlines, three brightness buckets
+    const buckets = [new Path2D(), new Path2D(), new Path2D()];
+    for (const ring of coasts) {
+      let prev = null;
+      for (const p of ring) {
+        const q = globePoint(...p);
+        if (prev && q[2] > 0 && prev[2] > 0) {
+          const d = q[3] * L0 + q[4] * L1 + q[2] * L2;
+          const b = d > 0.25 ? 0 : d > -0.1 ? 1 : 2;
+          buckets[b].moveTo(prev[0], prev[1]);
+          buckets[b].lineTo(q[0], q[1]);
+        }
+        prev = q;
+      }
+    }
+    ctx.lineWidth = 0.9 + S.lined * 0.5;
+    ctx.strokeStyle = `rgba(225,235,255,${0.5 + 0.4 * S.lined})`;
+    ctx.stroke(buckets[0]);
+    ctx.strokeStyle = `rgba(180,195,245,${0.28 + 0.3 * S.lined})`;
+    ctx.stroke(buckets[1]);
+    ctx.strokeStyle = `rgba(140,150,220,${0.1 + 0.15 * S.lined})`;
+    ctx.stroke(buckets[2]);
+
+    // graticule (very faint, stronger in the final "lined" view)
+    const grat = new Path2D();
+    const addLine = (pts) => {
       let pen = false;
       for (const p of pts) {
         const [px, py, pz] = globePoint(...p);
         if (pz < 0) { pen = false; continue; }
-        if (!pen) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        if (!pen) grat.moveTo(px, py); else grat.lineTo(px, py);
         pen = true;
       }
-      ctx.stroke();
     };
-    // coastlines
-    ctx.strokeStyle = `rgba(220,212,255,${0.28 + S.lined * 0.5})`;
-    ctx.lineWidth = 1 + S.lined * 0.4;
-    for (const c of coasts) seg(c);
-    ctx.strokeStyle = `rgba(170,160,255,${lineA})`;
-    ctx.lineWidth = 1;
-    for (let lon = 0; lon < 360; lon += 20) {
+    for (let lon = 0; lon < 360; lon += 15) {
       const pts = [];
-      for (let lat = -90; lat <= 90; lat += 5) pts.push(llToXyz(lat * DEG, lon * DEG));
-      seg(pts);
+      for (let lat = -90; lat <= 90; lat += 4) pts.push(llToXyz(lat * DEG, lon * DEG));
+      addLine(pts);
     }
-    for (let lat = -60; lat <= 60; lat += 20) {
+    for (let lat = -75; lat <= 75; lat += 15) {
       const pts = [];
-      for (let lon = 0; lon <= 360; lon += 5) pts.push(llToXyz(lat * DEG, lon * DEG));
-      seg(pts);
+      for (let lon = 0; lon <= 360; lon += 4) pts.push(llToXyz(lat * DEG, lon * DEG));
+      addLine(pts);
     }
-    // rim
-    ctx.strokeStyle = 'rgba(190,175,255,0.6)';
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, TAU);
-    ctx.stroke();
+    ctx.lineWidth = 0.6;
+    ctx.strokeStyle = `rgba(150,170,255,${0.07 + S.lined * 0.22})`;
+    ctx.stroke(grat);
+
+    // night side shading
+    const shade = ctx.createLinearGradient(cx + L0 * R, cy - L1 * R, cx - L0 * R, cy + L1 * R);
+    shade.addColorStop(0, 'rgba(2,3,15,0)');
+    shade.addColorStop(0.5, 'rgba(2,3,15,0.05)');
+    shade.addColorStop(0.78, 'rgba(2,3,15,0.5)');
+    shade.addColorStop(1, 'rgba(2,3,15,0.8)');
+    ctx.fillStyle = shade;
+    disk();
+    ctx.fill();
+
+    // city lights on the night side
+    ctx.fillStyle = '#ffcf7e';
+    for (const [px, py, a] of night) {
+      ctx.globalAlpha = 0.65 * a * dotA;
+      ctx.fillRect(px - 0.7, py - 0.7, 1.4, 1.4);
+    }
+    ctx.globalAlpha = 1;
+
+    // specular glint
+    const spec = ctx.createRadialGradient(cx + L0 * R * 0.5, cy - L1 * R * 0.5, 0, cx + L0 * R * 0.5, cy - L1 * R * 0.5, R * 0.65);
+    spec.addColorStop(0, 'rgba(210,225,255,0.16)');
+    spec.addColorStop(1, 'rgba(210,225,255,0)');
+    ctx.fillStyle = spec;
+    disk();
+    ctx.fill();
+    ctx.restore();
+
+    // fresnel rim
+    const rim = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R);
+    rim.addColorStop(0, 'rgba(120,170,255,0)');
+    rim.addColorStop(0.85, 'rgba(120,170,255,0.12)');
+    rim.addColorStop(1, 'rgba(150,195,255,0.55)');
+    ctx.fillStyle = rim;
+    disk();
+    ctx.fill();
   }
 
   function drawCity() {
@@ -336,11 +479,13 @@ export function createScene(canvas, { onYear } = {}) {
     ctx.arc(px, py, 4, 0, TAU);
     ctx.fill();
     ctx.shadowBlur = 0;
-    if (S.city.name) {
-      ctx.font = '600 13px ui-sans-serif, system-ui, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = `rgba(255,230,190,${grow})`;
-      ctx.fillText(S.city.name, lerp(px, bx, grow) + 8, lerp(py, by, grow));
+    if (S.city.name && pz > 0.1) {
+      const tx = lerp(px, bx, grow);
+      const ty = lerp(py, by, grow);
+      label(S.city.name, tx, ty, {
+        prio: 1, force: true, size: 13, weight: 600, color: '#ffe6be', alpha: grow, halo: true,
+        anchors: [[30, 0], [-30, 0], [0, -14], [0, 14]],
+      });
     }
   }
 
@@ -370,10 +515,13 @@ export function createScene(canvas, { onYear } = {}) {
       ctx.arc(x, y, r, 0, TAU);
       ctx.fill();
       ctx.shadowBlur = 0;
-      if (f > 0.6) {
-        ctx.globalAlpha = (front ? 0.95 : 0.4) * clamp01((f - 0.6) / 0.4);
-        ctx.font = `${Math.max(12, R * 0.12)}px "Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",serif`;
-        ctx.fillText(PLANET_GLYPH[name] + '︎', x, y - r - 9);
+      if (f > 0.6 && !(!front && occluded(x, y, z))) {
+        const o = r + 9;
+        label(PLANET_GLYPH[name] + '\uFE0E', x, y, {
+          prio: 2, symbol: true, size: Math.max(12, R * 0.11), color: col, halo: true,
+          alpha: (front ? 0.95 : 0.4) * clamp01((f - 0.6) / 0.4),
+          anchors: [[0, -o], [0, o], [o + 2, 0], [-o - 2, 0], [o, -o], [-o, -o], [0, -o - 13], [0, o + 13]],
+        });
       }
     }
     ctx.globalAlpha = 1;
@@ -442,12 +590,11 @@ export function createScene(canvas, { onYear } = {}) {
       ctx.quadraticCurveTo(tx, ty, tx, ty - r * 2.2);
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.globalAlpha = 0.6 * tw;
-      ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#cdd8ff';
-      ctx.fillText(e.label, tx, ty + 16);
       ctx.globalAlpha = 1;
+      label(e.label, tx, ty, {
+        prio: 4, size: 11, color: '#cdd8ff', alpha: 0.7, halo: true,
+        anchors: [[0, 15], [0, -15], [22, 0], [-22, 0], [20, 12], [-20, 12], [20, -12], [-20, -12]],
+      });
     }
   }
 
@@ -455,46 +602,44 @@ export function createScene(canvas, { onYear } = {}) {
     if (!S.chart) return;
     const age = S.t - S.chart.start;
     const k = 1.42;
-    // aspect chords between planets
+    // aspect chords between planets (hidden where they pass behind the globe)
     S.chart.aspects.forEach((asp, i) => {
       const f = easeOut(clamp01((age - 0.6 - i * 0.07) / 0.7));
       if (f <= 0) return;
-      const [x1, y1] = planetPos(asp.p1).pos;
-      const [x2, y2] = planetPos(asp.p2).pos;
-      ctx.strokeStyle = asp.hard ? `rgba(255,120,150,${0.7 * f})` : `rgba(120,220,255,${0.7 * f})`;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(lerp(x1, x2, f), lerp(y1, y2, f));
-      ctx.stroke();
+      const { vis, hid } = line3(planetPos(asp.p1).pos, planetPos(asp.p2).pos, f);
+      const rgb = asp.hard ? '255,120,150' : '120,220,255';
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = `rgba(${rgb},${0.75 * f})`;
+      ctx.shadowColor = `rgba(${rgb},0.8)`;
+      ctx.shadowBlur = 6;
+      ctx.stroke(vis);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = `rgba(${rgb},${0.12 * f})`;
+      ctx.stroke(hid);
     });
     // ASC/DSC and MC/IC axes
-    const axis = (lon, color, label, delay) => {
+    const axis = (lon, color, rgb, labelText, delay) => {
       const f = easeOut(clamp01((age - delay) / 0.9));
       if (f <= 0) return;
-      const [x1, y1] = ringPoint(lon, k + 0.42);
-      const [x2, y2] = ringPoint(lon + 180, k + 0.42);
-      const mx = (x1 + x2) / 2;
-      const my = (y1 + y2) / 2;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.moveTo(lerp(mx, x1, f), lerp(my, y1, f));
-      ctx.lineTo(lerp(mx, x2, f), lerp(my, y2, f));
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillStyle = color;
-      ctx.globalAlpha = f;
-      ctx.textAlign = 'center';
+      const a = ringPoint(lon, k + 0.42);
+      const b = ringPoint(lon + 180, k + 0.42);
+      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      for (const end of [a, b]) {
+        const { vis, hid } = line3(m, end, f);
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
+        ctx.stroke(vis);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(${rgb},0.15)`;
+        ctx.stroke(hid);
+      }
       const [lx, ly] = ringPoint(lon, k + 0.62);
-      ctx.fillText(label, lx, ly);
-      ctx.globalAlpha = 1;
+      label(labelText, lx, ly, { prio: 1, force: true, size: 12, weight: 700, color, alpha: f, halo: true, anchors: [[0, 0], [0, -14], [0, 14]] });
     };
-    axis(S.chart.asc, '#ffd27a', 'ASC', 0);
-    axis(S.chart.mc, '#d8d2ff', 'MC', 0.3);
+    axis(S.chart.asc, '#ffd27a', '255,210,122', 'ASC', 0);
+    axis(S.chart.mc, '#d8d2ff', '216,210,255', 'MC', 0.3);
   }
 
   // ---------- loop ----------
@@ -535,6 +680,7 @@ export function createScene(canvas, { onYear } = {}) {
     drawRing(true);
     drawPlanets(true);
     drawEvents();
+    flushLabels();
 
     raf = requestAnimationFrame(frame);
   }
@@ -601,6 +747,13 @@ export function createScene(canvas, { onYear } = {}) {
           start: S.t + (old.size === 0 && list.length > 1 ? i * 0.25 : 0),
         };
       });
+      // Stars that land on nearly the same longitude get different heights.
+      const byLon = [...S.events].sort((a, b) => a.lon - b.lon);
+      for (let i = 1; i < byLon.length; i++) {
+        const a = byLon[i - 1];
+        const b = byLon[i];
+        if (b.lon - a.lon < 14 && Math.abs(b.h - a.h) < 0.45) b.h = a.h > 1.1 ? a.h - 0.5 : a.h + 0.5;
+      }
     },
     setScan(f) {
       if (f === null) {

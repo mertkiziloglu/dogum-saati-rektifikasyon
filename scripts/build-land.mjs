@@ -38,12 +38,12 @@ for (let r = 0; r < 180; r++) {
 }
 const mask = Buffer.from(bits).toString('base64');
 
-// Coastlines: drop points closer than 1.2° to the previous kept one.
+// Coastlines: drop points closer than 0.4° to the previous kept one.
 const coast = rings.map((r) => {
   const out = [];
   let last = null;
   for (const [lon, lat] of r) {
-    if (last && Math.hypot(lon - last[0], lat - last[1]) < 1.2) continue;
+    if (last && Math.hypot(lon - last[0], lat - last[1]) < 0.4) continue;
     out.push(Math.round(lon * 10), Math.round(lat * 10));
     last = [lon, lat];
   }
